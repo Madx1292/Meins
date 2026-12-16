@@ -1,18 +1,24 @@
 /*
   Edy-Rig fuer After Effects (ExtendScript / ES3)
 
+  Idee: Marker tragen eine Geste mit Bedeutung ("kippen r", "sacken",
+  "zurueck l schnell" ...). Ein Gesten-Kern rechnet daraus Kanaele auf dem
+  Nullobjekt "Steuerung" aus (Neigung, Hoehe, Naehe, X, Y, Brauen). Edy geht
+  von Haltung zu Haltung, jede Geste wird etwas anders gespielt, und die
+  Brauen fuehren. Alte Marker "A"/"a" funktionieren weiter (= betonen).
+
   Was es tut:
     1. Stellt die Expression-Engine auf JavaScript.
-    2. Legt das Nullobjekt "Steuerung" mit Reglern an (fehlende Regler werden
-       ergaenzt, vorhandene bleiben unangetastet).
+    2. Legt das Nullobjekt "Steuerung" mit Reglern und Kanaelen an (fehlende
+       Regler werden ergaenzt, vorhandene bleiben unangetastet).
     3. Setzt den Ankerpunkt der ausgewaehlten Koerper-Ebene an die Unterkante
        Mitte, ohne dass die Ebene springt (nur wenn sicher moeglich).
-    4. Skalierung: Stauchen/Strecken mit Volumenerhalt aus Regler, Akzenten auf
-       Kompositionsmarkern "A"/"a" (mit Vorbereitung) und optional Ton.
-    5. Drehung: Neigung auf jedem Akzent, Seite wechselt von Akzent zu Akzent.
-    6. Bart: Liegt in der Koerper-Unterkomposition (oder tiefer) eine Ebene
-       "Bart"/"Beard", bekommt sie Ankerpunkt oben Mitte und eine Expression,
-       die der Koerperbewegung nachschleppt.
+    4. Skalierung, Drehung, Position der Koerper-Ebene lesen die Kanaele
+       (mit Volumenerhalt beim Stauchen). Eigene Keys bleiben wirksam.
+    5. Bart: Ebene "Bart"/"Beard" in der Koerper-Unterkomposition bekommt
+       Ankerpunkt oben Mitte und schleppt der Koerperbewegung nach.
+    6. Brauen: Ebenen mit "Braue"/"Brow" im Namen heben und senken sich mit
+       dem Kanal Brauen; links und rechts ungleich und 1 Frame versetzt.
     7. Schreibt ein Protokoll "edy_rig_log.txt" neben dieses Skript.
 
   Aufruf: Szenen-Komposition oeffnen, die Koerper-Ebene (Unterkomposition mit
@@ -21,9 +27,12 @@
   oder
     "...\Support Files\AfterFX.exe" -r "C:\Pfad\edy_rig.jsx"
 
-  Vorhandene Expressions auf Skalierung/Drehung werden NICHT ueberschrieben,
-  ausser UEBERSCHREIBEN = true. Alles laeuft in einer Rueckgaengig-Gruppe.
+  Vorhandene Expressions werden NICHT ueberschrieben, ausser
+  UEBERSCHREIBEN = true (noetig beim Umstieg vom alten Rig mit "Akzent A %").
+  Alles laeuft in einer Rueckgaengig-Gruppe.
   Noch nicht in After Effects getestet: zuerst an einer Projektkopie ausfuehren.
+  Der Gesten-Kern (KERN unten) ist dieselbe Expression wie in
+  assets/gesten_kern_expression.js; bei Aenderungen beide anpassen.
 */
 
 (function edyRig() {
@@ -31,23 +40,214 @@
     var MELDUNG = true;          // false = kein Dialog am Ende (fuer Automatisierung)
     var UEBERSCHREIBEN = false;  // true = vorhandene Expressions ersetzen
     var ANKER_SETZEN = true;     // Ankerpunkt an die Unterkante setzen
+    var BRAUEN = true;           // Brauen mit dem Kanal Brauen verbinden
     var STEUERUNG = "Steuerung";
     var REGLER = [
-        ["Stauchen %", 0],
-        ["Akzent A %", 4],
-        ["Akzent a %", 1.5],
-        ["Vorbereitung %", 50],
-        ["Akzent Frequenz", 3],
-        ["Akzent Abklingen", 6],
-        ["Vorlauf Frames", 4],
-        ["Neigung Grad pro Prozent", 1.5],
-        ["Neigung Richtung", 1],
+        ["Gesten Staerke %", 100],     // alle Gesten groesser/kleiner
+        ["Gesten Tempo %", 100],       // > 100 schneller, < 100 ruhiger
+        ["Variation %", 20],           // wie stark jede Geste von der Vorlage abweicht
+        ["Vorbereitung %", 30],        // Ausholen vor schnellen Gesten
+        ["Nachgeben %", 10],           // Haltung sinkt nach dem Ankommen noch etwas nach
+        ["Ueberschwingen %", 100],     // Anteil des Ueberschwingens jeder Geste
+        ["Vorlauf zum Ton Frames", 3], // Bewegung kommt so viele Frames vor dem Marker an
+        ["Weg px", 20],                // Pixel je Weg-Einheit (X, Y, Hoehe des Hopsers)
+        ["Stauchen %", 0],             // von Hand keyen: gehaltene Grundhaltung
         ["Ton-Anteil %", 0],
         ["Ton unten", 4],
         ["Ton oben", 14],
         ["Bart Nachlauf Frames", 3],
-        ["Bart Zug Grad pro px", 0.05]
+        ["Bart Zug Grad pro px", 0.05],
+        ["Brauen Vorlauf Frames", 2],
+        ["Brauen px", 6]
     ];
+    // Kanal-Regler: Name, Kanal-Kennung, Vorlauf in Frames (Expression-Text).
+    // Die Kanaele erreichen ihren Gipfel versetzt (Hoehe zuerst, Neigung 1 Frame,
+    // Naehe und X 2 Frames spaeter, Brauen vorher): alles im selben Frame wirkt mechanisch.
+    var KANAELE = [
+        ["Kanal Neigung", "R", "-1"],
+        ["Kanal Hoehe", "H", "0"],
+        ["Kanal Naehe", "N", "-2"],
+        ["Kanal X", "X", "-2"],
+        ["Kanal Y", "Y", "0"],
+        ["Kanal Brauen", "B", "r(\"Brauen Vorlauf Frames\")"]
+    ];
+    var KERN = [
+        "// Edy Gesten-Kern: liest die Kompositionsmarker und rechnet EINEN Kanal aus.",
+        "// Marker-Kommentar: Geste [l|r] [Staerke] [schnell|langsam]; mehrere mit \"+\".",
+        "// Gesten: betonen nicken kippen aufrichten sacken vor zurueck zeigen mitte",
+        "//         schuetteln huepfen lachen. Alte Marker: A = betonen 1, a = betonen 0.4.",
+        "// Der Marker sitzt dort, wo die Geste ANKOMMT (Vokal des Worts).",
+        "var KANAL = \"__KANAL__\";  // R Neigung (Grad), H Hoehe (% gestaucht), N Naehe (%), X/Y (Weg), B Brauen",
+        "var c = thisComp.layer(\"__STEUERUNG__\");",
+        "function r(n) { return c.effect(n)(1).value; }",
+        "var fd = thisComp.frameDuration;",
+        "var VORLAUF = __VORLAUF__;          // Frames, die dieser Kanal frueher (+) oder spaeter (-) reagiert",
+        "// Bild kommt vor dem Ton: der Gipfel liegt \"Vorlauf zum Ton\" Frames vor dem Marker",
+        "var jetzt = time + (VORLAUF + r(\"Vorlauf zum Ton Frames\")) * fd;",
+        "var ST = r(\"Gesten Staerke %\") / 100;",
+        "var TE = Math.max(r(\"Gesten Tempo %\"), 10) / 100;",
+        "var VA = r(\"Variation %\") / 100;",
+        "var VB = r(\"Vorbereitung %\") / 100;",
+        "var NG = r(\"Nachgeben %\") / 100;",
+        "var UE = r(\"Ueberschwingen %\") / 100;",
+        "",
+        "// typ P = Haltung (bleibt), S = Akzent (kommt zurueck), W = Folge (Schuetteln,",
+        "// Fegen), J = Huepfen, L = Lachen. T = Frames bis zum Gipfel, o = Ueberschwingen,",
+        "// h = Frames halten, zu = Rueckweg im Verhaeltnis zu T, aus = Ausholen-Faktor.",
+        "// R Grad, H/N Prozent (H + gestaucht, - gestreckt), X/Y Weg-Einheiten, B Brauen.",
+        "var G = {",
+        "  betonen:    { typ: \"S\", H: -1.5, B: 0.5, T: 4, o: 0.1, h: 2, zu: 2.5 },   // weich, nach oben",
+        "  hart:       { typ: \"S\", H: -3, N: 1, B: 1, T: 3, o: 0.3, h: 6, zu: 1.3, aus: 1.6 },",
+        "  nicken:     { typ: \"S\", H: 3, T: 4, o: 0.2, h: 2, zu: 1.6 },",
+        "  kippen:     { typ: \"P\", R: 5, B: 0.6, T: 12, o: 0.1 },",
+        "  aufrichten: { typ: \"P\", H: -3, N: 1, B: 1, T: 10, o: 0.12 },",
+        "  sacken:     { typ: \"P\", H: 3, N: -1, B: -0.6, T: 20, o: 0.03 },",
+        "  vor:        { typ: \"P\", H: 1, N: 3, B: -0.3, T: 14, o: 0.08 },",
+        "  zurueck:    { typ: \"P\", H: -2, N: -2, R: 3, X: 0.7, B: 1.2, T: 6, o: 0.2 },",
+        "  zeigen:     { typ: \"P\", R: 3, X: 1, B: 0.4, T: 10, o: 0.1 },",
+        "  denken:     { typ: \"P\", R: 2.5, H: 0.8, N: -1, B: -0.5, T: 20, o: 0.03 },",
+        "  mitte:      { typ: \"P\", T: 14, o: 0.06 },",
+        "  schuetteln: { typ: \"W\", R: 3, B: -0.4, T: 5, o: 0.1, folge: [1, -1.8, 1.5, -1.0, 0.3] },",
+        "  fegen:      { typ: \"W\", R: 3, X: 0.5, B: 0.3, T: 12, o: 0.05, folge: [-1, 2, -1] },",
+        "  huepfen:    { typ: \"J\", H: 6, Y: 2, B: 0.8, T: 5, o: 0.2 },",
+        "  lachen:     { typ: \"L\", H: 2, B: 0.6, T: 2, o: 0.1 }",
+        "};",
+        "var ALIAS = { betone: \"betonen\", akzent: \"betonen\", nick: \"nicken\", nicke: \"nicken\",",
+        "  kipp: \"kippen\", kippe: \"kippen\", neigen: \"kippen\", strecken: \"aufrichten\",",
+        "  sinken: \"sacken\", vorlehnen: \"vor\", zurueckweichen: \"zurueck\", weg: \"zurueck\",",
+        "  staunen: \"zurueck\", zeig: \"zeigen\", ueberlegen: \"denken\", neutral: \"mitte\",",
+        "  schuettel: \"schuetteln\", nein: \"schuetteln\", alle: \"fegen\", hopp: \"huepfen\",",
+        "  huepf: \"huepfen\", sprung: \"huepfen\", lach: \"lachen\" };",
+        "",
+        "function norm(s) {",
+        "  return String(s).toLowerCase().replace(/\\u00fc/g, \"ue\").replace(/\\u00e4/g, \"ae\")",
+        "    .replace(/\\u00f6/g, \"oe\").replace(/\\u00df/g, \"ss\");",
+        "}",
+        "function zufall(n) { var x = Math.sin(n * 12.9898 + 78.233) * 43758.5453; return x - Math.floor(x); }",
+        "function lies(txt) {                       // Marker-Kommentar -> Liste von Gesten",
+        "  if (txt === \"A\") { return [{ n: \"betonen\", st: 1, dir: 0, tf: 1, ab: 1 }]; }",
+        "  if (txt === \"a\") { return [{ n: \"betonen\", st: 0.4, dir: 0, tf: 1, ab: 1 }]; }",
+        "  var teile = norm(txt).split(\"+\"), aus = [];",
+        "  for (var p = 0; p < teile.length; p++) {",
+        "    var w = teile[p].replace(/^\\s+|\\s+$/g, \"\").split(/\\s+/);",
+        "    var name = ALIAS.hasOwnProperty(w[0]) ? ALIAS[w[0]] : w[0];",
+        "    if (!G.hasOwnProperty(name)) { continue; }",
+        "    var e = { n: name, st: 1, dir: 0, tf: 1, ab: 1 };",
+        "    for (var q = 1; q < w.length; q++) {",
+        "      if (w[q] === \"l\" || w[q] === \"links\") { e.dir = -1; }",
+        "      else if (w[q] === \"r\" || w[q] === \"rechts\") { e.dir = 1; }",
+        "      else if (w[q] === \"schnell\") { e.tf = 0.7; }",
+        "      else if (w[q] === \"langsam\") { e.tf = 1.5; }",
+        "      else if (w[q] === \"runter\" || w[q] === \"ab\") { e.ab = -1; }",
+        "      else { var z = parseFloat(w[q].replace(\",\", \".\")); if (!isNaN(z)) { e.st = z; } }",
+        "    }",
+        "    aus.push(e);",
+        "  }",
+        "  return aus;",
+        "}",
+        "function stufe(tau, Tf, o) {               // weiche Stufe 0 -> 1, Gipfel nach Tf Frames",
+        "  if (tau <= 0) { return 0; }",
+        "  var Tp = Math.max(Tf, 1) * fd;",
+        "  if (tau > 25 * Tp) { return 1; }",
+        "  o = Math.min(Math.max(o, 0.005), 0.6);",
+        "  var L = Math.log(o), z = -L / Math.sqrt(Math.PI * Math.PI + L * L);",
+        "  var wd = Math.PI / Tp, w0 = wd / Math.sqrt(1 - z * z);",
+        "  return 1 - Math.exp(-z * w0 * tau) * (Math.cos(wd * tau) + z * w0 / wd * Math.sin(wd * tau));",
+        "}",
+        "function sinken(tau) {                     // langsames Nachgeben in die Haltung, ohne Ruck",
+        "  if (tau <= 0) { return 0; }",
+        "  var u = tau / 1.2;",
+        "  return u > 30 ? 1 : 1 - (1 + u) * Math.exp(-u);",
+        "}",
+        "function wert(g, e, K, seite) {            // Anteil einer Geste an diesem Kanal",
+        "  var v = g.hasOwnProperty(K) ? g[K] : 0;",
+        "  if (K === \"R\" || K === \"X\") { v *= (e.dir !== 0 ? e.dir : seite); }",
+        "  if (K === \"H\" || K === \"N\") { v *= e.ab; }",
+        "  return v * e.st;",
+        "}",
+        "",
+        "// Marker einlesen (zeitlich sortiert); Haltungen mit Dauer kehren danach zur Mitte",
+        "var m = thisComp.marker, ev = [], seite = 0;",
+        "for (var i = 1; i <= m.numKeys; i++) {",
+        "  var k = m.key(i);",
+        "  if (k.time - 3 / TE > jetzt) { break; }",
+        "  var gs = lies(k.comment);",
+        "  if (gs.length === 0) { continue; }",
+        "  var sd = Math.round(k.time * 100);",
+        "  var fa = ST * (1 + VA * (2 * zufall(sd + 1) - 1));          // Groesse streut",
+        "  var ft = (1 + 0.8 * VA * (2 * zufall(sd + 2) - 1)) / TE;    // Tempo streut",
+        "  if (seite === 0) { seite = zufall(sd + 3) < 0.5 ? -1 : 1; }  // Seite, wenn keine angegeben:",
+        "  else if (zufall(sd + 3) < 0.3) { seite = -seite; }           // meist dieselbe, kein Hin und Her",
+        "  var sz = seite;",
+        "  for (var g1 = 0; g1 < gs.length; g1++) { if (gs[g1].dir !== 0) { seite = gs[g1].dir; } }",
+        "  ev.push({ t: k.time, gs: gs, fa: fa, ft: ft, sz: sz });",
+        "  var istHaltung = false;",
+        "  for (var g0 = 0; g0 < gs.length; g0++) { if (G[gs[g0].n].typ === \"P\") { istHaltung = true; } }",
+        "  if (istHaltung && k.duration > 0) {",
+        "    ev.push({ t: k.time + k.duration, gs: [{ n: \"mitte\", st: 1, dir: 0, tf: 1, ab: 1 }], fa: ST, ft: 1 / TE, sz: 1 });",
+        "  }",
+        "}",
+        "ev.sort(function (a, b) { return a.t - b.t; });",
+        "",
+        "var ziel = 0, s = 0, lead = 4;",
+        "for (var j = 0; j < ev.length; j++) {",
+        "  var E = ev[j], neu = null, Tn = 0, on = 0, aV = 0;",
+        "  for (var q2 = 0; q2 < E.gs.length; q2++) {",
+        "    var e = E.gs[q2], g = G[e.n], T = g.T * e.tf * E.ft, A = wert(g, e, KANAL, E.sz) * E.fa;",
+        "    var ts = E.t - T * fd, tau = jetzt - ts, a = VB * Math.min(1, 5 / T) * (g.aus || 1);",
+        "    if (g.typ !== \"P\" && e.st > 0) { A *= Math.sqrt(e.st); }   // Akzente: kleine bleiben klein (Staerke hoch 1,5)",
+        "    if (g.typ === \"P\") {                   // neue Haltung (mehrere Haltungen addieren sich)",
+        "      if (neu === null) { neu = 0; Tn = T; on = g.o * UE; aV = a; }",
+        "      neu += A;",
+        "    } else if (g.typ === \"S\") {            // Akzent: hin, halten, langsamer zurueck",
+        "      if (KANAL === \"R\" && e.n === \"betonen\" && Math.abs(ziel) > 0.5) {",
+        "        A = (ziel > 0 ? 1 : -1) * 0.5 * e.st * E.fa;   // Akzent vertieft die Haltung, kein Hin und Her",
+        "      }",
+        "      if (A !== 0) {",
+        "        var t2 = tau - (T + g.h) * fd;",
+        "        s += A * (stufe(tau, T, g.o * UE) - stufe(t2, g.zu * T, g.o * UE))",
+        "           - a * A * (stufe(tau + lead * fd, lead, 0.01) - stufe(tau, T, g.o * UE));",
+        "      }",
+        "    } else if (g.typ === \"W\") {            // Folge: Schuetteln, Fegen (Marker = erster Ausschlag)",
+        "      if (KANAL === \"R\" || KANAL === \"X\") {",
+        "        for (var n = 0; n < g.folge.length; n++) { s += A * g.folge[n] * stufe(tau - n * T * fd, T, g.o * UE); }",
+        "      } else if (A !== 0) {",
+        "        s += A * (stufe(tau, T, 0.05) - stufe(tau - g.folge.length * T * fd, 1.5 * T, 0.05));",
+        "      }",
+        "    } else if (g.typ === \"J\") {            // Huepfen: Marker = Absprung",
+        "      var u0 = jetzt - E.t, f = e.tf * E.ft, luft = 10 * f * fd;",
+        "      if (KANAL === \"H\") {",
+        "        s += A * (stufe(u0 + 6 * f * fd, 5 * f, 0.02) - 2 * stufe(u0 + 1.5 * f * fd, 3 * f, 0.02)",
+        "           + stufe(u0 - 2 * f * fd, 4 * f, 0.02)",
+        "           + 1.3 * stufe(u0 - luft + f * fd, 2 * f, 0.02) - 1.3 * stufe(u0 - luft - 2 * f * fd, 5 * f, 0.25));",
+        "      } else if (KANAL === \"Y\") {",
+        "        if (u0 > 0 && u0 < luft) { var uu = u0 / luft; s -= A * 4 * uu * (1 - uu); }",
+        "      } else if (A !== 0) {",
+        "        s += A * (stufe(u0 + 4 * f * fd, 4 * f, 0.1) - stufe(u0 - luft, 6 * f, 0.05));",
+        "      }",
+        "    } else if (g.typ === \"L\") {            // Lachen: drei kleine Stoesse",
+        "      if (KANAL === \"H\") {",
+        "        var lw = [1, 0.7, 0.45];",
+        "        for (var n2 = 0; n2 < lw.length; n2++) {",
+        "          var tl = tau - n2 * 4 * T * fd;",
+        "          s += A * lw[n2] * (stufe(tl, T, g.o) - stufe(tl - (T + 1) * fd, T, g.o));",
+        "        }",
+        "      } else if (A !== 0) {",
+        "        s += A * (stufe(tau, 3, 0.05) - stufe(tau - 12 * T * fd, 8, 0.05));",
+        "      }",
+        "    }",
+        "  }",
+        "  if (neu !== null) {                      // Haltungswechsel: Ausholen, Weg, Nachgeben",
+        "    var D = neu - ziel;",
+        "    if (D !== 0) {",
+        "      var tsn = E.t - Tn * fd, tn = jetzt - tsn, S1 = stufe(tn, Tn, on);",
+        "      s += D * ((1 - NG) * S1 + NG * sinken(tn)) - aV * D * (stufe(tn + lead * fd, lead, 0.01) - S1);",
+        "    }",
+        "    ziel = neu;",
+        "  }",
+        "}",
+        "s;"
+    ].join("\n");
 
     var LOG = [];
     function log(t) { LOG.push(t); }
@@ -65,6 +265,7 @@
         if (MELDUNG || !ok) { alert(LOG.join("\n")); }
     }
     function esc(s) { return String(s).replace(/\\/g, "\\\\").replace(/"/g, "\\\""); }
+    function ersetze(text, alt, neu) { return text.split(alt).join(neu); }
     function findeEbene(c, name) {
         for (var i = 1; i <= c.numLayers; i++) { if (c.layer(i).name === name) { return c.layer(i); } }
         return null;
@@ -119,23 +320,23 @@
         log("OK: Ankerpunkt von " + wo + " auf [" + Math.round(ziel[0]) + ", " + Math.round(ziel[1]) + "] gesetzt.");
         return true;
     }
-    // Bart in verschachtelten Kompositionen suchen (Tiefe max. 4)
-    function sucheBart(c, tiefe, versatz) {
-        if (tiefe > 4) { return null; }
+    // Ebenen in verschachtelten Kompositionen suchen (Tiefe max. 4)
+    function sucheEbenen(c, muster, tiefe, versatz, aus) {
+        if (tiefe > 4) { return aus; }
         var i, l;
         for (i = 1; i <= c.numLayers; i++) {
             l = c.layer(i);
-            if (/^\+?\s*(bart|beard)\b/i.test(l.name)) { return { ebene: l, komp: c, versatz: versatz }; }
+            if (muster.test(l.name)) { aus.push({ ebene: l, komp: c, versatz: versatz }); }
         }
         for (i = 1; i <= c.numLayers; i++) {
             l = c.layer(i);
             if (l.source && (l.source instanceof CompItem)) {
-                var r = sucheBart(l.source, tiefe + 1, versatz + l.startTime);
-                if (r) { return r; }
+                sucheEbenen(l.source, muster, tiefe + 1, versatz + l.startTime, aus);
             }
         }
-        return null;
+        return aus;
     }
+    function zahl(v) { return String(Math.round(v * 1000) / 1000); }
 
     // ---------- Vorpruefung ----------
     var comp = app.project.activeItem;
@@ -152,7 +353,7 @@
             log("OK: Expression-Engine auf JavaScript gestellt.");
         }
 
-        // 2) Steuerung
+        // 2) Steuerung mit Reglern und Kanaelen
         var ctrl = findeEbene(comp, STEUERUNG);
         if (!ctrl) {
             ctrl = comp.layers.addNull(comp.duration);
@@ -160,14 +361,30 @@
             ctrl.guideLayer = true;
             log("OK: Nullobjekt \"" + STEUERUNG + "\" angelegt.");
         }
-        for (var r = 0; r < REGLER.length; r++) {
+        var r, liste = REGLER.slice(0);
+        for (r = 0; r < KANAELE.length; r++) { liste.push([KANAELE[r][0], 0]); }
+        for (r = 0; r < liste.length; r++) {
             var fxg = ctrl.property("ADBE Effect Parade");
-            if (!findeEffekt(fxg, REGLER[r][0])) {
+            if (!findeEffekt(fxg, liste[r][0])) {
                 var sl = fxg.addProperty("ADBE Slider Control");   // macht fruehere Verweise ungueltig
-                sl.name = REGLER[r][0];
-                sl.property(1).setValue(REGLER[r][1]);
-                log("OK: Regler \"" + REGLER[r][0] + "\" = " + REGLER[r][1]);
+                sl.name = liste[r][0];
+                sl.property(1).setValue(liste[r][1]);
+                log("OK: Regler \"" + liste[r][0] + "\" = " + liste[r][1]);
             }
+        }
+        // Umstieg vom alten Rig: dort hiess "Vorbereitung %" 50 = halber Akzent;
+        // im Gesten-Kern ist 30 der Startwert.
+        var altA = findeEffekt(ctrl.property("ADBE Effect Parade"), "Akzent A %");
+        var vb = findeEffekt(ctrl.property("ADBE Effect Parade"), "Vorbereitung %");
+        if (altA && vb && vb.property(1).numKeys === 0 && vb.property(1).value === 50) {
+            vb.property(1).setValue(30);
+            log("OK: \"Vorbereitung %\" vom alten Rig (50) auf 30 gesetzt. Alte Regler (Akzent A %, Akzent a %, Akzent Frequenz, Akzent Abklingen, Vorlauf Frames, Neigung ...) werden nicht mehr gelesen und koennen geloescht werden.");
+        }
+        var S = esc(STEUERUNG);
+        for (r = 0; r < KANAELE.length; r++) {
+            var kfx = findeEffekt(ctrl.property("ADBE Effect Parade"), KANAELE[r][0]);
+            var ktext = ersetze(ersetze(ersetze(KERN, "__KANAL__", KANAELE[r][1]), "__STEUERUNG__", S), "__VORLAUF__", KANAELE[r][2]);
+            setzeExpression(kfx.property(1), ktext, STEUERUNG + " > " + KANAELE[r][0]);
         }
 
         // 3) Ankerpunkt unten Mitte
@@ -179,85 +396,49 @@
             }
         }
 
-        // Gemeinsamer Expression-Kopf
-        var S = esc(STEUERUNG);
-        var kopf = [
-            "var c = thisComp.layer(\"" + S + "\");",
-            "function r(n) { return c.effect(n)(1).value; }",
-            "var m = thisComp.marker;",
-            "function staerke(k) {",
-            "  if (k.comment === \"A\") { return r(\"Akzent A %\"); }",
-            "  if (k.comment === \"a\") { return r(\"Akzent a %\"); }",
-            "  return 0;",
-            "}"
-        ];
-
-        // 4) Skalierung
-        var skal = kopf.concat([
-            "// Akzente: alle bisherigen ueberlagern (kein Abbrechen, kein Springen)",
-            "var s = 0, fr = r(\"Akzent Frequenz\"), ab = r(\"Akzent Abklingen\");",
-            "for (var i = 1; i <= m.numKeys; i++) {",
-            "  var k = m.key(i);",
-            "  if (k.time > time) { break; }",
-            "  var t = time - k.time;",
-            "  if (staerke(k) !== 0 && ab * t < 12) {",
-            "    s += staerke(k) * Math.sin(fr * 2 * Math.PI * t) * Math.exp(-ab * t);",
-            "  }",
-            "}",
-            "// Vorbereitung: kurze Streckung vor dem naechsten Akzent",
-            "var lead = framesToTime(r(\"Vorlauf Frames\"));",
-            "for (var j = 1; j <= m.numKeys; j++) {",
-            "  var kn = m.key(j);",
-            "  if (kn.time > time && staerke(kn) !== 0) {",
-            "    var bis = kn.time - time;",
-            "    if (lead > 0 && bis < lead) {",
-            "      s -= r(\"Vorbereitung %\") / 100 * staerke(kn) * Math.sin(Math.PI * (1 - bis / lead));",
-            "    }",
-            "    break;",
-            "  }",
-            "}",
-            "// Ton (optional): Ebene \"Audio Amplitude\", 3. Effekt = beide Kanaele",
+        // 4) Koerper liest die Kanaele
+        var kopf = "var c = thisComp.layer(\"" + S + "\");\nfunction r(n) { return c.effect(n)(1).value; }\n";
+        var skal = kopf + [
+            "// Stauchen aus Kanal Hoehe + Grundhaltung + Ton (optional), Naehe als Groesse",
             "var ton = 0;",
             "try {",
             "  var a = thisComp.layer(\"Audio Amplitude\").effect(3)(1);",
             "  ton = linear(a.smooth(0.15, 5), r(\"Ton unten\"), r(\"Ton oben\"), 0, r(\"Ton-Anteil %\"));",
             "} catch (err) { ton = 0; }",
-            "var S = clamp(r(\"Stauchen %\") + s + ton, -40, 40);   // + gestaucht, - gestreckt",
+            "var S = clamp(r(\"Kanal Hoehe\") + r(\"Stauchen %\") + ton, -40, 40);  // + gestaucht, - gestreckt",
             "var h = 100 - S;",
-            "var w = 10000 / h;                                     // Flaeche bleibt gleich",
-            "[value[0] * w / 100, value[1] * h / 100];"
-        ]).join("\n");
-        setzeExpression(body.property("ADBE Transform Group").property("ADBE Scale"), skal, body.name + " > Skalierung");
+            "var w = 10000 / h;                                  // Flaeche bleibt gleich",
+            "var n = 1 + r(\"Kanal Naehe\") / 100;",
+            "var e = [value[0] * w / 100 * n, value[1] * h / 100 * n];",
+            "if (value.length > 2) { e.push(value[2]); }",
+            "e;"
+        ].join("\n");
+        var tr = body.property("ADBE Transform Group");
+        setzeExpression(tr.property("ADBE Scale"), skal, body.name + " > Skalierung");
+        setzeExpression(tr.property("ADBE Rotate Z"), kopf + "value + r(\"Kanal Neigung\");", body.name + " > Drehung");
+        var posText = kopf + [
+            "var weg = r(\"Weg px\");",
+            "var e = [value[0] + r(\"Kanal X\") * weg, value[1] + r(\"Kanal Y\") * weg];",
+            "if (value.length > 2) { e.push(value[2]); }",
+            "e;"
+        ].join("\n");
+        if (tr.property("ADBE Position").dimensionsSeparated) {
+            log("HINWEIS: Position hat getrennte Dimensionen; X/Y-Gesten (zeigen, zurueck, huepfen) wirken nicht. Dimensionen zusammenlegen und Skript erneut ausfuehren.");
+        } else {
+            setzeExpression(tr.property("ADBE Position"), posText, body.name + " > Position");
+        }
 
-        // 5) Drehung
-        var dreh = kopf.concat([
-            "// Neigung auf jedem Akzent; Seite wechselt von Akzent zu Akzent",
-            "var s = 0, nr = 0, fr = r(\"Akzent Frequenz\"), ab = r(\"Akzent Abklingen\");",
-            "for (var i = 1; i <= m.numKeys; i++) {",
-            "  var k = m.key(i);",
-            "  if (k.time > time) { break; }",
-            "  if (staerke(k) === 0) { continue; }",
-            "  nr++;",
-            "  var t = time - k.time;",
-            "  var seite = (nr % 2 === 1) ? 1 : -1;",
-            "  if (ab * t < 12) {",
-            "    s += seite * staerke(k) * Math.sin(fr * 2 * Math.PI * t) * Math.exp(-ab * t);",
-            "  }",
-            "}",
-            "value + s * r(\"Neigung Grad pro Prozent\") * r(\"Neigung Richtung\");"
-        ]).join("\n");
-        setzeExpression(body.property("ADBE Transform Group").property("ADBE Rotate Z"), dreh, body.name + " > Drehung");
+        if (!kompNameEindeutig(comp.name)) {
+            log("WARNUNG: Kompositionsname \"" + comp.name + "\" kommt mehrfach vor. comp() trifft dann evtl. die falsche. Bitte eindeutig benennen und Skript erneut ausfuehren.");
+        }
 
-        // 6) Bart
+        // 5) Bart
         if (body.source && (body.source instanceof CompItem)) {
-            var fund = sucheBart(body.source, 1, body.startTime);
-            if (fund) {
-                var bart = fund.ebene;
+            var baerte = sucheEbenen(body.source, /^\+?\s*(bart|beard)\b/i, 1, body.startTime, []);
+            if (baerte.length > 0) {
+                var fund = baerte[0], bart = fund.ebene;
                 var br = bart.sourceRectAtTime(0, false);
                 verschiebeAnker(bart, [br.left + br.width / 2, br.top], bart.name);
-                if (!kompNameEindeutig(comp.name)) {
-                    log("WARNUNG: Kompositionsname \"" + comp.name + "\" kommt mehrfach vor. comp() trifft dann evtl. die falsche. Bitte eindeutig benennen und Skript erneut ausfuehren.");
-                }
                 var bartExpr = [
                     "// Bart schleppt der Koerperbewegung in der Szene nach",
                     "var szene = comp(\"" + esc(comp.name) + "\");",
@@ -265,7 +446,7 @@
                     "var c = szene.layer(\"" + S + "\");",
                     "var d = framesToTime(c.effect(\"Bart Nachlauf Frames\")(1).value);",
                     "var zugK = c.effect(\"Bart Zug Grad pro px\")(1).value;",
-                    "var T = time + " + fund.versatz + ";   // Zeit der Szene",
+                    "var T = time + " + zahl(fund.versatz) + ";   // Zeit der Szene",
                     "var rt = koerper.transform.rotation;",
                     "var p = koerper.transform.position;",
                     "var nach = rt.valueAtTime(T - d) - rt.valueAtTime(T);",
@@ -277,13 +458,44 @@
             } else {
                 log("HINWEIS: Keine Ebene \"Bart\"/\"Beard\" in der Koerper-Unterkomposition gefunden.");
             }
+
+            // 6) Brauen
+            if (BRAUEN) {
+                var brauen = sucheEbenen(body.source, /(braue|brow)/i, 1, body.startTime, []);
+                var nb = 0;
+                for (var b = 0; b < brauen.length && nb < 2; b++) {
+                    var be = brauen[b].ebene;
+                    if (be.source && (be.source instanceof CompItem) && /(brauen|brows)$/i.test(be.name)) { continue; }
+                    var rechts = /(right|rechts|\br\b|_r\b)/i.test(be.name);
+                    var brExpr = [
+                        "// Braue: hebt und senkt sich mit dem Kanal Brauen (fuehrt den Koerper)",
+                        "var c = comp(\"" + esc(comp.name) + "\").layer(\"" + S + "\");",
+                        "var T = time + " + zahl(brauen[b].versatz) + ";   // Zeit der Szene",
+                        "var spaet = framesToTime(" + (rechts ? "1" : "0") + ");   // rechte Braue 1 Frame spaeter",
+                        "var px = c.effect(\"Brauen px\")(1).value * " + (rechts ? "0.8" : "1") + ";",
+                        "var hoch = c.effect(\"Kanal Brauen\")(1).valueAtTime(T - spaet) * px;",
+                        "var e = [value[0], value[1] - hoch];",
+                        "if (value.length > 2) { e.push(value[2]); }",
+                        "e;"
+                    ].join("\n");
+                    var bpos = be.property("ADBE Transform Group").property("ADBE Position");
+                    if (bpos.dimensionsSeparated) { log("HINWEIS: " + be.name + ": Position mit getrennten Dimensionen, Braue nicht verbunden."); continue; }
+                    setzeExpression(bpos, brExpr, brauen[b].komp.name + " > " + be.name + " > Position");
+                    nb++;
+                }
+                if (nb === 0) { log("HINWEIS: Keine Brauen-Ebene (\"Braue\"/\"Brow\") gefunden; Brauen bleiben Handarbeit."); }
+            }
         }
 
         log("");
         log("Naechste Schritte:");
-        log("- Kompositionsmarker setzen (ohne ausgewaehlte Ebene Ziffernblock-* beim Abspielen) und benennen: A = Hauptakzent, a = Nebenakzent. Marker an den Anfang der betonten Silbe; die staerkste Stauchung kommt ca. 2 Frames spaeter.");
-        log("- Regler auf \"" + STEUERUNG + "\" einstellen und keyen (Stauchen % fuer gehaltene Posen).");
-        log("- Ton optional: Sprecher-Ton in eigener Komposition in Keyframes umwandeln, Ebene \"Audio Amplitude\" in die Szene kopieren, Ton-Anteil % auf 1-3, Ton unten/oben aus dem Diagramm ablesen.");
+        log("- Erst Regie: Text in Gedanken teilen, je Gedanke eine Haltung, je Satz hoechstens eine bedeutungstragende Geste, Stille einplanen.");
+        log("- Kompositionsmarker setzen (Ziffernblock-* ohne ausgewaehlte Ebene) oder mit regie_marker.jsx aus einer Textliste anlegen.");
+        log("  Kommentar = Geste: betonen, hart, nicken, kippen l/r, aufrichten, sacken, vor, zurueck l/r, zeigen l/r, denken, mitte,");
+        log("  schuetteln, fegen l/r, huepfen, lachen; dahinter optional Staerke (0.5, 1.5), schnell/langsam, runter; mehrere mit \"+\".");
+        log("  Marker auf den Vokal der betonten Silbe; die Bewegung kommt dort 3 Frames frueher an (Regler \"Vorlauf zum Ton Frames\").");
+        log("  Hat ein Haltungs-Marker eine Dauer, loest sich die Haltung am Ende zur Mitte.");
+        log("- Kanaele ansehen: Regler \"Kanal ...\" im Diagrammeditor. Zum Nachbessern von Hand: Animation > Keyframe-Assistent > Expression in Keyframes konvertieren.");
         log("- Bewegungsunschaerfe an (Ebene + Komposition), erst nach finalem Timing beurteilen.");
     } catch (e) {
         log("ABBRUCH: " + e.toString() + (e.line ? " (Zeile " + e.line + ")" : ""));

@@ -7,7 +7,7 @@ Quellen, nicht wörtlich belegt.
 ## Inhalt
 
 1. Schnellkur: steif → lebendig
-2. Ein Satz, ein Akzent: Marker-Arbeit
+2. Regie und Marker: welche Geste wann
 3. Lip Sync aus Character Animator übernehmen
 4. Lip Sync abnehmen
 5. Lebendig halten ohne Schleife
@@ -30,33 +30,49 @@ Reihenfolge nach Wirkung pro Aufwand:
 2. **Lineare Keys weg:** Alle Keys mit Easy Ease (F9) und im
    Geschwindigkeitsdiagramm einen Einfluss von 60–80 % hinaus, 70–90 % hinein.
    (`after-effects-grundlagen.md` §3)
-3. **Akzente nur auf operative Wörter** (1–2 pro Satz) statt auf jede Silbe.
-   Kompositionsmarker `A`/`a` setzen und `scripts/edy_rig.jsx` laufen lassen:
-   Vorbereitung, Stauchen mit Volumenerhalt, Neigung im Wechsel.
-   (`schauspiel-und-timing.md` §1, `expressions.md` §2)
-4. **Versatz statt Gleichschritt:** Brauen 1–2 Frames vor dem Körper, Bart
-   2–3 Frames danach. Nichts bewegt sich gleichzeitig mit allem anderen.
-5. **Halten statt Stoppen:** Am Ende jeder Bewegung ein kleines Überschwingen
-   und langes Einschwingen; Blinzeln auf Gedankenwechsel.
+3. **Regie statt Takt:** Text in Gedanken teilen, pro Gedanke eine
+   **Haltung**, die bleibt (kippen, vor, denken …), höchstens ein Akzent pro
+   Satz, Ruhe bewusst planen. Als Tabelle mit Begründung zeigen, dann Marker
+   setzen und `scripts/edy_rig.jsx` laufen lassen (Gesten-Kern).
+   (§2, `regie-und-gespuer.md`, `expressions.md` §2b)
+4. **Versatz statt Gleichschritt:** Brauen führen (2 Frames vor dem Körper),
+   Neigung folgt, Bart 2–3 Frames danach. Die Bewegung kommt 3 Frames **vor**
+   der Silbe. Nichts bewegt sich gleichzeitig mit allem anderen.
+5. **Halten statt Stoppen:** Haltung kommt mit kleinem Überschwingen an und
+   gibt dann leicht nach; Blinzeln auf Gedankenwechsel.
 6. **Kopfwackeln aus Character Animator abschalten**, wenn es ruckelt
    (Speech-Aware Animation ruckelt seit Version 23.0; `character-animator.md`
    §5), und den Körper in After Effects führen.
 
-## 2. Ein Satz, ein Akzent: Marker-Arbeit
+## 2. Regie und Marker: welche Geste wann
 
-1. Sprecher-Ton in die Szene, Wellenform mit `LL`.
-2. Ohne ausgewählte Ebene abspielen und mit **Ziffernblock-\*** auf jede
-   Betonung einen Kompositionsmarker setzen (Kompositionsmarker, nicht
-   Ebenenmarker: Die Expressions lesen `thisComp.marker`).
-3. Marker benennen (Doppelklick > Kommentar): `A` Hauptakzent, `a`
-   Nebenakzent, `Gedanke` / `Blinzeln` / `Blinzeln lang` für die Augen, `Atem`
-   für hörbares Einatmen.
-4. Marker an den **Anfang der betonten Silbe** setzen: Die Vorbereitung läuft
-   davor, das stärkste Stauchen kommt etwa 2 Frames danach, also auf dem
-   Vokal.
-5. Danach durchsehen: Mehr als zwei `A` pro Satz? Einen zu `a` machen oder
-   löschen. Gleichmäßiger Takt? Einen Akzent etwas vorziehen, einen
-   verschieben.
+Ausführlich in `regie-und-gespuer.md`; hier die Arbeitsschritte.
+
+1. **Gedanken finden:** Text lesen und in Gedanken teilen (meist ein Satz
+   oder Halbsatz). Für jeden Gedanken in einem Wort: Was will Edy? (fragen,
+   erklären, warnen, sich freuen, überlegen …)
+2. **Haltung wählen:** pro Gedanke eine Haltung (`vor`, `kippen`,
+   `aufrichten`, `denken`, `sacken`, `zurueck`, `zeigen`, `mitte`). Marker
+   kurz **vor** den Gedankenanfang, auf das erste betonte Wort oder in die
+   Atempause davor.
+3. **Höchstens einen Akzent pro Satz** auf das Wort, das den Sinn trägt
+   (`betonen`, `hart`, `nicken`, `schuetteln`, `fegen`, `huepfen`).
+   Unwichtige Sätze bekommen keinen.
+4. **Ruhe planen:** Wo steht Edy still und lässt den Satz wirken? Dort
+   keinen Marker, nur Augen.
+5. **Als Tabelle zeigen** (Zeit · Text · Gedanke · Haltung · Geste · Tempo ·
+   Gesicht · Warum) und freigeben lassen.
+6. **Marker setzen:** Zeilen wie `2.3 kippen r 0.8` in `regie.txt` neben
+   `scripts/regie_marker.jsx` legen und ausführen, oder von Hand: ohne
+   ausgewählte Ebene **Ziffernblock-\*** (Kompositionsmarker, nicht
+   Ebenenmarker), Doppelklick > Kommentar. Der Marker sitzt auf dem **Vokal**
+   des Worts; der Kern legt den Gipfel 3 Frames davor.
+7. **Abspielen und die vier Tests:** Takt (ähnliche Abstände?), Mitte (kehrt
+   er nach jeder Geste zur Ruhe zurück?), Gleichheit (zwei Gesten gleich?),
+   Stummfilm (ohne Ton: versteht man die Haltung?). Korrigieren über Stärke
+   (`betonen 0.6`), Tempo (`langsam`, `schnell`) und Markerzeit.
+8. Ausgeben: `regie_marker.jsx` mit `MODUS = "ausgeben"` schreibt die
+   Marker als Textliste, z. B. für den nächsten Chat.
 
 ## 3. Lip Sync aus Character Animator übernehmen
 
@@ -168,14 +184,18 @@ halbstarr, deshalb viel weniger (`schauspiel-und-timing.md` §9).
 | Viele Szenen schnell, „gut genug“ | Ch | Aufnahme statt Keyframes |
 
 Bewährter Mischweg für Edy: Lip Sync (und auf Wunsch Blinzeln) aus Ch,
-Körper, Bart und Feinheiten in AE.
+Körper, Bart und Feinheiten in AE. Ch-Tasten-Trigger und Replays sind dort,
+was in AE die Gesten-Marker sind: Haltungen nach Bedeutung, nicht nach Takt.
 
 ## 12. Fehlerbilder und Abhilfe
 
 | Sieht so aus | Ursache | Abhilfe |
 |---|---|---|
-| Wackelpudding, schwammig | zu viel Verformung, zu viele Akzente | Akzent A ≤ 4 %, nur operative Wörter, Abklingen erhöhen |
-| Pumpt im Takt | Ton als Motor, gleichmäßige Akzente | Ton-Anteil runter, Akzente unregelmäßig setzen |
+| Wackelpudding, schwammig | zu viel Verformung, zu viele Akzente | Gesten Staerke % 70, Ueberschwingen % 50, nur ein Akzent pro Satz |
+| Zuckt in Abständen, mechanisch | jede Betonung gleich, ähnliche Abstände, zurück zur Mitte nach jedem Akzent, Seitenwechsel im Takt, Bewegung nach der Silbe | Regie-Durchgang: Haltungen pro Gedanke, Gesten nach Bedeutung, Ruhe planen; Gesten-Kern statt `sin·exp`-Akzent (`regie-und-gespuer.md` §1, §8) |
+| Pumpt im Takt | Ton als Motor, gleichmäßige Akzente | Ton-Anteil runter, Akzente streichen statt verschieben |
+| Gesten passen nicht zum Satz | Bewegung illustriert Wörter statt Gedanken | Gedanke pro Satz benennen, Geste danach wählen (`regie-und-gespuer.md` §4) |
+| Hektisch, keine Ruhe | jede Phrase hat eine Geste | Ruhe planen, Gesten Tempo % 80, erste und letzte 6–8 Frames ruhig |
 | Ruckelt / zittert | Speech-Aware in Ch, Webcam-Rauschen | abschalten, Smoothing ≥ 60 %, Körper in AE |
 | Alles bewegt sich gleichzeitig | kein Versatz | Brauen vor, Bart nach, Seiten versetzen |
 | Tot im Halten | Hold-Keys, Stillstand | Moving Hold, Augen, Ausschwingen |

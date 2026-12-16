@@ -6,6 +6,11 @@ Das Gesicht (Brauen, Augen, Bart, Mund) liefert die Feinheiten. Die Quelle
 der Belege steht am Ende jedes Abschnitts; [Empf.] heißt: eigene Empfehlung
 aus der Recherche, nicht wörtlich belegt.
 
+Diese Datei sagt, **wie** eine Bewegung gebaut ist. **Wann** sich Edy
+bewegt, welche Geste zu welchem Gedanken passt und warum etwas mechanisch
+wirkt, steht in `regie-und-gespuer.md`. Erst dort entscheiden, dann hier
+ausführen.
+
 ## Inhalt
 1. Betonungen finden (operative Wörter)
 2. Reihenfolge im Körper: wer führt, wer folgt
@@ -28,18 +33,27 @@ aus der Recherche, nicht wörtlich belegt.
 - **Kontrast:** Andere betonte Wörter bewusst vorbeiziehen lassen, nur mit
   einer kleinen Kopfbewegung. Nicht jede Lautstärkespitze ist eine Betonung.
   (Animation Mentor 1006)
-- Der Extremwert der Bewegung landet auf dem **Vokal** des operativen Worts.
-  Den Körper (bei Edy: den ganzen Koffer) ein, zwei Frames früher in die
-  Extremposition bringen, die anderen Teile ein paar Frames später.
-  (Animation Mentor 0307)
-- Gleichmäßigen Rhythmus brechen: manche Akzente vor dem Wort setzen, manche
-  danach. (CG Channel, „10 subtle tricks“, 2024)
+- Der Extremwert der Bewegung landet auf dem **Vokal** des operativen Worts
+  oder kurz davor: Bild kommt vor dem Ton, sonst wirkt die Bewegung wie eine
+  Reaktion auf das eigene Wort. Den Körper (bei Edy: den ganzen Koffer) ein,
+  zwei Frames früher in die Extremposition bringen, die anderen Teile ein
+  paar Frames später. (Animation Mentor 0307; Zahlen in
+  `regie-und-gespuer.md` §6: weich 1–2 f, normal 3 f, hart 4–5 f vorher)
+- Gleichmäßigen Rhythmus brechen: Abstände, Stärken und Tempi unterschiedlich
+  halten. (CG Channel, „10 subtle tricks“, 2024; der Gesten-Kern streut über
+  „Variation %“, den Rest macht die Regie)
+- **Nicht jede Betonung bekommt eine Bewegung.** Eine Bewegung auf jedem
+  betonten Wort heißt bei Disney „Mickey Mousing“ und wirkt mechanisch
+  (Williams, *The Animator's Survival Kit*). Haltung pro Gedanke, Akzent nur
+  dort, wo der Sinn sitzt.
 
-**Arbeitsweise:** Audio in der Komposition, Wellenform mit `LL` einblenden,
-beim Abspielen mit `*` (Ziffernblock) Marker setzen. Danach jeden Marker
-benennen: `A` = Hauptakzent (operatives Wort), `a` = Nebenakzent,
-`Atem` = hörbares Einatmen, `Gedanke` = Gedankenwechsel (Blinzeln).
-Diese Marker steuern später auch Expressions (siehe `expressions.md`).
+**Arbeitsweise:** Erst die Regie-Tabelle (`regie-und-gespuer.md` §3), dann
+Audio in der Komposition, Wellenform mit `LL` einblenden, beim Abspielen mit
+`*` (Ziffernblock) Marker setzen oder die Liste mit `regie_marker.jsx`
+einlesen. Jeder Marker trägt die Geste als Kommentar (`kippen r`, `denken`,
+`betonen` …), dazu `Gedanke` / `Blinzeln` für die Augen. Diese Marker
+steuern den Gesten-Kern (`expressions.md` §2b). Alte Marker `A`/`a` gelten
+als `betonen 1` / `betonen 0.4`.
 
 ## 2. Reihenfolge im Körper: wer führt, wer folgt
 
@@ -73,8 +87,9 @@ hängt noch länger nach als der Bart.
   ein kurzes Stauchen mit Neigung zum Zuschauer, danach Nachschwingen und
   Ruhe.
 - **Ablauf eines Akzents:** Vorbereitung (Gegenbewegung, 3–6 f) → schneller
-  Weg (2–4 f) → Extrem auf dem Vokal → Überschwingen (1–2 f danach) →
-  langes Einschwingen in die Haltung.
+  Weg (2–4 f) → Extrem kurz vor oder auf dem Vokal → Überschwingen (1–2 f
+  danach) → langes Einschwingen **in die aktuelle Haltung**, nicht zurück
+  zur Mitte.
 
 ## 4. Halten ohne tot zu wirken
 
@@ -172,8 +187,9 @@ aus Neigung und Wippen. (CG Channel)
 
 ## 9. Dosis für einen Erklärvideo-Erzähler [Empf.]
 
-- Ein großer Körperakzent pro Satz, auf dem operativen Wort:
-  Neigung/Kippen ±4–8°, Stauchen höchstens 4 %.
+- Pro Gedanke eine Haltung, die bleibt; höchstens ein großer Körperakzent
+  pro Satz, auf dem operativen Wort: Neigung/Kippen ±4–8°, Stauchen
+  höchstens 4 %. Manche Sätze bekommen bewusst keinen.
 - Andere betonte Silben nur mit Brauen oder einem kleinen Nicken (≤ 2°).
 - Koffer ist halbstarr: ±2–4 % Verformung beim Sprechen, ±6–10 % bei Hüpfern
   und Landungen, Strecken nur in Bewegungsrichtung. (Werte abgeleitet aus

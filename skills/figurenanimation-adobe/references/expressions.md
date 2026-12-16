@@ -13,7 +13,7 @@ einer Kopie testen.
 ## Inhalt
 0. Grundregeln (Sprache, Engine, Steuer-Ebene, Marker)
 1. Stauchen und Strecken mit Volumenerhalt
-2. Akzente auf Markern (mit Vorbereitung)
+2. Gesten auf Markern (Gesten-Kern)
 3. Überschwingen und Nachfedern
 4. Verzögerung und Nachschwingen (Bart, Brauen)
 5. Feder-Folger
@@ -39,9 +39,12 @@ einer Kopie testen.
   (Effekte > Expression-Steuerungen) bündelt alle Regler. Die Animatorin
   keyt die Regler, die Expressions lesen sie.
 - **Marker als Regie:** Kompositionsmarker (ohne ausgewählte Ebene beim
-  Abspielen `*` auf dem Ziffernblock drücken) mit Kommentar benennen:
-  `A` Hauptakzent, `a` Nebenakzent, `Blinzeln`, `Blinzeln lang`, `Gedanke`.
-  Die Expressions in Abschnitt 2 und 8 lesen `thisComp.marker`.
+  Abspielen `*` auf dem Ziffernblock drücken) tragen die **Geste** als
+  Kommentar: `kippen r`, `denken`, `betonen 0.6`, `aufrichten + schuetteln`,
+  dazu `Blinzeln`, `Blinzeln lang`. Welche Geste wann, steht in
+  `regie-und-gespuer.md`; die Marker kann `scripts/regie_marker.jsx` aus einer
+  Textliste setzen. Abschnitt 2b und 8 lesen `thisComp.marker`. Alte Marker
+  `A`/`a` funktionieren weiter (= `betonen 1` / `betonen 0.4`).
 - **Ankerpunkt:** Für Stauchen und Neigen sitzt er an der **Unterkante**
   (Boden, Räder), sonst schwebt die Figur beim Stauchen. Besser als den
   Ebenen-Ankerpunkt zu verschieben: Effekt **Transformieren** (Transform)
@@ -86,7 +89,7 @@ var s = 1 + k;
 [value[0] / s, value[1] * s];
 ```
 
-## 2. Akzente auf Markern (mit Vorbereitung)
+## 2. Gesten auf Markern (Gesten-Kern)
 
 **2a · Adobe-Beispiel: Skalierung schwingt an jedem Ebenenmarker** [Q]
 ae-expressions.docsforadobe.dev/introduction/examples
@@ -107,66 +110,137 @@ scaleFact = (100 + amp * Math.sin(angle) / Math.exp(decay * t)) / 100;
 ```
 Achtung: Vor dem ersten Marker ist `t = 0`, ab dem Marker beginnt die
 Schwingung. Die erste Bewegung geht in die Breite, ist also ein Stauchen.
+Gut zum Verstehen, für eine sprechende Figur aber **zu mechanisch**: `sin·exp`
+startet mit voller Geschwindigkeit (ein Zucken), jeder Marker bekommt dieselbe
+Bewegung, und danach kehrt alles zur Mitte zurück. Genau das liest sich als
+„zuckt in Abständen“. Für Edy deshalb 2b.
 
-**2b · Edy-Akzent mit Vorbereitung** [A] – liest Kompositionsmarker
-`A`/`a`, streckt sich kurz **vor** dem Marker (Vorbereitung), staucht auf dem
-Marker und federt aus. Marker auf den Vokal des betonten Worts setzen.
+**2b · Edy-Gesten-Kern** [A] – Marker sagen, **was** Edy tut, nicht nur
+**wo** etwas zuckt. Die Vorlage liegt in `assets/gesten_kern_expression.js`;
+`scripts/edy_rig.jsx` setzt alles automatisch.
+
+*Warum so gebaut* (Gründe in `regie-und-gespuer.md` Abschnitt 1):
+- **Haltung statt Ausschlag:** `kippen`, `vor`, `denken` usw. sind Haltungen.
+  Edy kommt dort an und **bleibt**, bis der nächste Gedanke kommt. Nur
+  `betonen`, `hart`, `nicken` kehren zurück, und zwar zur aktuellen Haltung,
+  nicht zur Mitte.
+- **Jede Geste ist eine eigene Bewegung** mit eigenem Tempo und
+  Überschwingen (Tabelle unten), statt eine Schwingung für alles.
+- **Weicher Start:** Jede Bewegung beginnt mit Geschwindigkeit null (gedämpfte
+  Sprungantwort), kein `sin·exp`-Zucken.
+- **Bild vor Ton:** Der Gipfel liegt „Vorlauf zum Ton Frames“ (3) **vor** dem
+  Marker. Den Marker setzt man also einfach auf den Vokal des Worts.
+- **Reihenfolge statt Gleichtakt:** Jeder Kanal hat einen eigenen Versatz
+  (Brauen +2 Frames früher, Neigung −1, Nähe und X −2). Die Brauen führen,
+  der Körper folgt.
+- **Streuung:** Jeder Marker bekommt aus seiner Zeit einen festen Zufallswert
+  (±„Variation %“ auf Stärke und Tempo). Dieselbe Zahl in allen Kanälen,
+  also passt alles zusammen, und das Ergebnis ist bei jedem Rendern gleich.
+- **Nachgeben:** In einer gehaltenen Haltung sinkt Edy über ca. 1 s um
+  „Nachgeben %“ ein (moving hold), statt einzufrieren.
+- **Seite bleibt:** `betonen` vertieft die aktuelle Neigung, statt links und
+  rechts abzuwechseln.
+
+*Marker-Syntax:* `Geste [l|r] [Stärke] [schnell|langsam] [runter]`, mehrere
+mit `+` verbunden. Stärke 0,1 … 2 (Standard 1). Ein Marker mit **Dauer**
+(Haltung) löst sich an seinem Ende zur Mitte. Groß/klein und Umlaute egal.
+Unbekannte Wörter (`Blinzeln`, `Gedanke`) ignoriert der Kern.
+
+| Geste | Art | Was passiert | Tempo bis Gipfel | Wofür |
+|---|---|---|---|---|
+| `betonen` | Akzent | kurz größer, Braue hoch, zurück zur Haltung | 4 f | das eine wichtige Wort im Satz |
+| `hart` | Akzent | Ausholen, Stauchen nach vorn, Rückfedern | 3 f | Ausruf, „Nein!“, Schluss-Punkt |
+| `nicken` | Akzent | kurz einsinken | 4 f | Zustimmung, „genau“ |
+| `kippen [l\|r]` | Haltung | zur Seite neigen, Braue hoch | 12 f | Frage, Neugier, Zuhören |
+| `aufrichten` | Haltung | strecken, Braue hoch | 10 f | Entschluss, „Aber!“ |
+| `sacken` | Haltung | einsinken, Braue runter | 20 f | Enttäuschung, Gewicht |
+| `vor` | Haltung | sich nähern, Braue leicht runter | 14 f | Ansprache, Vertraulichkeit |
+| `zurueck` | Haltung | Rückweichen mit Neigung, Braue hoch | 6 f | Staunen, Überraschung |
+| `zeigen [l\|r]` | Haltung | neigen und ein Stück zur Seite | 10 f | „da drüben“, Verweis |
+| `denken` | Haltung | leicht neigen und sinken | 20 f | Überlegen, Pause vor der Antwort |
+| `mitte` | Haltung | zurück zur Ruhe | 14 f | Themenende, Neuanfang |
+| `schuetteln` | Folge | abklingendes Hin und Her | 5 f je Schlag | Nein, Ablehnung |
+| `fegen` | Folge | ein großer Schwung über die Seite | 12 f | „alles“, „überall“ |
+| `huepfen` | Sprung | ab- und aufspringen | 5 f | Freude, „los geht's“ |
+| `lachen` | Folge | kleines Beben in der Höhe | 2 f | Lachen, Schmunzeln |
+
+Abkürzungen: `alle` = fegen, `nein` = schuetteln, `staunen` = zurueck,
+`ueberlegen` = denken, `sprung` = huepfen.
+
+*Aufbau in After Effects* (wenn das Skript nicht laufen kann):
+1. Nullobjekt „Steuerung“ mit Schiebereglern (genaue Namen):
+   Gesten Staerke % 100 · Gesten Tempo % 100 · Variation % 20 ·
+   Vorbereitung % 30 · Nachgeben % 10 · Ueberschwingen % 100 ·
+   Vorlauf zum Ton Frames 3 · Weg px 20 · Stauchen % 0 · Ton-Anteil % 0 ·
+   Ton unten 4 · Ton oben 14 · Brauen Vorlauf Frames 2 · Brauen px 6 ·
+   Bart Nachlauf Frames 3 · Bart Zug Grad pro px 0,05.
+2. Sechs weitere Schieberegler, die **Kanäle**: Kanal Neigung, Kanal Hoehe,
+   Kanal Naehe, Kanal X, Kanal Y, Kanal Brauen. Auf jeden die Vorlage aus
+   `assets/gesten_kern_expression.js`, oben nur `KANAL` und `VORLAUF` ändern
+   (Kopfzeile der Datei listet die Werte).
+3. Die Körper-Ebene (Unterkomposition mit Gesicht und Bart, Ankerpunkt unten
+   Mitte) liest die Kanäle:
 ```js
-// Regler auf "Steuerung": "Akzent A %", "Akzent a %", "Vorbereitung %",
-// "Akzent Frequenz" (2–4), "Akzent Abklingen" (5–8), "Vorlauf Frames" (3–6)
+// Skalierung
 var c = thisComp.layer("Steuerung");
-var ampA  = c.effect("Akzent A %")(1).value;
-var ampa  = c.effect("Akzent a %")(1).value;
-var prep  = c.effect("Vorbereitung %")(1).value;
-var freq  = c.effect("Akzent Frequenz")(1).value;
-var decay = c.effect("Akzent Abklingen")(1).value;
-var lead  = framesToTime(c.effect("Vorlauf Frames")(1).value);
-var m = thisComp.marker;
-var s = 0;
-
-function staerke(k) {
-  if (k.comment === "A") return ampA;
-  if (k.comment === "a") return ampa;
-  return 0;
-}
-// alle Akzente bis jetzt überlagern: Stauchen und Ausschwingen.
-// Nicht nur den letzten nehmen, sonst springt die Figur, wenn zwei
-// Akzente dicht hintereinander liegen (die alte Schwingung bricht ab).
-for (var i = 1; i <= m.numKeys; i++) {
-  var k = m.key(i);
-  if (k.time > time) break;               // Marker sind zeitlich sortiert
-  var t = time - k.time;
-  if (staerke(k) !== 0 && decay * t < 12) {
-    s += staerke(k) * Math.sin(freq * 2 * Math.PI * t) * Math.exp(-decay * t);
-  }
-}
-// nächster Akzent in der Zukunft: Vorbereitung als kurze Streckung davor
-for (var j = 1; j <= m.numKeys; j++) {
-  var kn = m.key(j);
-  if (kn.time > time && staerke(kn) !== 0) {
-    var bis = kn.time - time;              // Zeit bis zum Akzent
-    if (lead > 0 && bis < lead) {
-      var p = 1 - bis / lead;              // 0 … 1
-      s -= prep / 100 * staerke(kn) * Math.sin(Math.PI * p);
-    }
-    break;
-  }
-}
-var f = 1 + s / 100;
-[value[0] * f, value[1] / f];             // Breite mal f, Höhe durch f: Fläche bleibt
+function r(n) { return c.effect(n)(1).value; }
+var ton = 0;
+try {
+  var a = thisComp.layer("Audio Amplitude").effect(3)(1);
+  ton = linear(a.smooth(0.15, 5), r("Ton unten"), r("Ton oben"), 0, r("Ton-Anteil %"));
+} catch (err) { ton = 0; }
+var S = clamp(r("Kanal Hoehe") + r("Stauchen %") + ton, -40, 40);  // + gestaucht
+var h = 100 - S;
+var w = 10000 / h;                        // Fläche bleibt gleich
+var n = 1 + r("Kanal Naehe") / 100;       // Nähe = etwas größer, nicht dicker
+var e = [value[0] * w / 100 * n, value[1] * h / 100 * n];
+if (value.length > 2) { e.push(value[2]); }
+e;
 ```
-Geprüft in einer Simulation (25 fps, Startwerte): Streckung beginnt
-3 Frames vor dem Marker (bis 102 % Höhe), stärkste Stauchung 2 Frames nach
-dem Marker (≈ 102,5 % Breite / 97,5 % Höhe), nach ca. 0,5 s ruhig, Fläche
-konstant. `.value` ausdrücklich lesen: Ein Regler-Objekt ist nie `=== 0`.
-Startwerte für Edy: Akzent A 4, Akzent a 1,5, Vorbereitung 50 (= halb so
-stark wie der Akzent), Frequenz 3, Abklingen 6, Vorlauf 4 Frames.
+```js
+// Drehung
+var c = thisComp.layer("Steuerung");
+function r(n) { return c.effect(n)(1).value; }
+value + r("Kanal Neigung");
+```
+```js
+// Position (Dimensionen nicht getrennt)
+var c = thisComp.layer("Steuerung");
+function r(n) { return c.effect(n)(1).value; }
+var weg = r("Weg px");
+var e = [value[0] + r("Kanal X") * weg, value[1] + r("Kanal Y") * weg];
+if (value.length > 2) { e.push(value[2]); }
+e;
+```
+4. Brauen (Position, in der Gesichts-Komposition). `"Edy Szene"` durch den
+   Namen der Hauptkomposition ersetzen; rechte Braue `spaet` 1 und Faktor 0.8:
+```js
+var c = comp("Edy Szene").layer("Steuerung");
+var T = time;                             // + Versatz, falls die Unterkomposition später beginnt
+var spaet = framesToTime(0);              // rechte Braue: framesToTime(1)
+var px = c.effect("Brauen px")(1).value * 1;   // rechte Braue: * 0.8
+var hoch = c.effect("Kanal Brauen")(1).valueAtTime(T - spaet) * px;
+var e = [value[0], value[1] - hoch];
+if (value.length > 2) { e.push(value[2]); }
+e;
+```
+5. Bart: Abschnitt 4 (Nachlauf hinter der Drehung des Körpers).
 
-Dasselbe Muster funktioniert auf **Drehung** (Neigung auf dem Akzent):
-Akzente mitzählen und jeden zweiten mit −1 multiplizieren, damit Edy nicht
-immer zur selben Seite kippt; letzte Zeile `value + s * 1.5 * richtung;`
-(1,5 ° je Prozentpunkt, Regler „Neigung Richtung“ ±1). Fertig ausgeschrieben
-in `scripts/edy_rig.jsx`, das beide Expressions setzt.
+*Geprüft in einer Simulation* (25 fps, Startwerte), nicht in After Effects:
+Fläche bleibt 100 %; `kippen r` hält ≈ 4,9°; `mitte` kehrt auf 0 zurück;
+`betonen` = kleiner Ansatz, dann −1,4 % Höhe und weich zurück; `hart` =
+Ausholen +1,4 %, Stauchen −4,4 %, Rückfedern; `fegen` läuft −3,7° → +3,9° → 0;
+`schuetteln` klingt ab; Umlaut-Marker werden erkannt. Größte Sprünge pro
+Frame nur beim Hüpfen und beim schnellen Rückfedern.
+
+*Feinschliff über die Regler:* Alles zu groß → „Gesten Staerke %“ 70.
+Alles zu hektisch → „Gesten Tempo %“ 80 (Werte unter 100 = langsamer).
+Wirkt zu gleichförmig → „Variation %“ 30. Zu wabbelig → „Ueberschwingen %“
+50. Haltungen wirken eingefroren → „Nachgeben %“ 15.
+
+*Backen:* Wird die Szene schwer, die sechs Kanal-Regler markieren >
+Animation > Keyframe-Assistent > **Expression in Keyframes konvertieren**.
+Dann lassen sich einzelne Gesten im Diagrammeditor von Hand nacharbeiten.
 
 ## 3. Überschwingen und Nachfedern
 
@@ -399,7 +473,8 @@ Augen als Unterkomposition mit drei Bildern: Bild 0 offen, Bild 1 halb,
 Bild 2 zu (jedes ein Frame lang). Zeitverzerrung aktivieren, diese
 Expression auf **Zeitverzerrung**:
 ```js
-// Kompositionsmarker "Blinzeln", "Blinzeln lang" oder "Gedanke" lösen aus
+// Marker, deren Kommentar "Blinzeln" oder "Gedanke" enthält, lösen aus,
+// auch zusammen mit einer Geste: "denken + Gedanke", "zurueck + Blinzeln"
 var normal = [1, 2, 2, 1, 1, 0];          // 2 zu, 1 halten, 3 auf (Bloop)
 var lang   = [1, 1, 2, 2, 2, 1, 1, 1, 0]; // 3 zu, 2 halten, 4 auf
 var mk = comp("Edy Szene").marker;        // Komposition mit den Regie-Markern
@@ -408,9 +483,10 @@ var bild = 0;
 for (var i = mk.numKeys; i >= 1; i--) {
   var k = mk.key(i);
   if (k.time > time) continue;
-  var c = k.comment;
-  if (c === "Blinzeln" || c === "Gedanke" || c === "Blinzeln lang") {
-    var folge = (c === "Blinzeln") ? normal : lang;
+  var c = k.comment.toLowerCase();
+  if (c.indexOf("blinzeln") >= 0 || c.indexOf("gedanke") >= 0) {
+    var kurz = c.indexOf("lang") < 0 && c.indexOf("gedanke") < 0;
+    var folge = kurz ? normal : lang;
     var n = Math.floor((time - k.time) / f + 0.001);
     if (n < folge.length) bild = folge[n];
     break;

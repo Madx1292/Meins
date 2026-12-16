@@ -218,20 +218,26 @@ Die Menü-ID ändert sich je Version (5014 … 5028, 2057): nie fest eintragen.
 
 | Skript | Programm | Was es tut |
 |---|---|---|
-| `edy_rig.jsx` | AE | Steuer-Null mit Reglern; Ankerpunkt des Körpers an die Unterkante; Stauchen mit Volumenerhalt, Akzente auf Markern (`A`/`a`) mit Vorbereitung, Neigung im Wechsel; Bart-Nachschleppen, wenn eine Ebene „Bart“/„Beard“ in der Körper-Unterkomp liegt; schreibt ein Log |
+| `edy_rig.jsx` | AE | Steuer-Null mit Reglern und sechs Kanal-Reglern mit dem **Gesten-Kern** (liest Gesten-Marker wie `kippen r`, `denken`, `betonen`); Ankerpunkt des Körpers an die Unterkante; Skalierung (Stauchen mit Volumenerhalt, Nähe), Drehung und Position lesen die Kanäle; Brauen-Position aus „Kanal Brauen“ (führt den Körper), Bart-Nachschleppen; stellt beim Umstieg vom alten Rig „Vorbereitung %“ von 50 auf 30; schreibt ein Log |
+| `regie_marker.jsx` | AE | `MODUS = "einlesen"`: liest `regie.txt` (Zeilen `Zeit Kommentar \| Dauer`, Zeit als Sekunden, m:ss.xx, mm:ss:ff oder h:mm:ss:ff) und setzt Kompositionsmarker; warnt bei Zeiten nach dem Kompositionsende. `MODUS = "ausgeben"`: schreibt die vorhandenen Marker als Liste `regie_aus_ae.txt` |
 | `mund_komposition.jsx` | AE | ordnet in der geöffneten Mund-Komposition die Visem-Ebenen im Character-Animator-Raster an (1 s je Visem, umstellbar auf Frames) |
 | `ps_ebenen_pruefen.jsx` | PS | listet den Ebenenbaum und meldet fehlende/falsch geschriebene Character-Animator-Namen, „+“-Fehler, ausgeblendete Ebenen, Smart Objects in Rig-Teilen |
 
-Alle drei sind gegen die dokumentierte API geschrieben und so weit geprüft,
+Alle vier sind gegen die dokumentierte API geschrieben und so weit geprüft,
 wie es ohne Adobe-Programme geht: Syntax als ES3, Probelauf gegen ein
 nachgebautes AE-/PS-Objektmodell, die erzeugten Expressions mit Zahlen
-durchgerechnet (Vorbereitung, Stauchen 2 Frames nach dem Marker, Fläche
-konstant, keine Sprünge bei dicht liegenden Akzenten). **In echtem AE/PS sind
-sie noch nicht gelaufen:** Beim ersten Einsatz an einer Kopie testen, das Log
-lesen und das Ergebnis in der Vorschau ansehen.
+durchgerechnet (Haltungen bleiben, Akzente kehren zur Haltung zurück, Fläche
+konstant, keine Sprünge bei dicht liegenden Gesten, Umlaute in Markern).
+**In echtem AE/PS sind sie noch nicht gelaufen:** Beim ersten Einsatz an
+einer Kopie testen, das Log lesen und das Ergebnis in der Vorschau ansehen.
+
+**Gesten-Kern an zwei Stellen:** `edy_rig.jsx` enthält den Kern als
+Zeichenkette `KERN` (mit Platzhaltern `__KANAL__`, `__STEUERUNG__`,
+`__VORLAUF__`), `assets/gesten_kern_expression.js` denselben Kern zum
+Einfügen von Hand. Wer den Kern ändert, ändert beide Stellen gleich.
 
 Einstellungen stehen jeweils oben im Skript: `UEBERSCHREIBEN`,
-`ANKER_SETZEN`, `MELDUNG` (edy_rig), `EINHEIT` = "Sekunde"/"Frame"
+`ANKER_SETZEN`, `BRAUEN`, `MELDUNG` (edy_rig), `MODUS` (regie_marker), `EINHEIT` = "Sekunde"/"Frame"
 (mund_komposition), `MELDUNG` (alle; `false` für Läufe per Kommandozeile).
 
 ---

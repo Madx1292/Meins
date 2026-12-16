@@ -60,6 +60,8 @@ Den Render Frame für Frame ansehen und abhaken:
 3. **Geklebt?** Bewegen sich Brauen, Bart und Körper im selben Frame →
    Versatz: Brauen 1–2 f vorher, Bart 2–3 f danach.
 4. **Jede Silbe gleich?** → nur operative Wörter, ein großer Akzent pro Satz.
+   Die Bewegung kommt aus dem Gedanken, nicht aus der Betonung
+   (`regie-und-gespuer.md`).
 5. **Harte Keys?** Lineare Keys, keine Vorbereitung, kein Überschwingen →
    Easing, Vorbereitung 3–6 f, Ausschwingen.
 6. **Tot oder Schleife im Halten?** → Augen und Ausschwingen statt Stillstand
@@ -68,8 +70,15 @@ Den Render Frame für Frame ansehen und abhaken:
 8. **Mund spät?** → 1–2 f nach vorn.
 9. **Kippt um die Mitte?** → Ankerpunkt an die Unterkante.
 10. **Gesicht rutscht?** → Gesicht in die verformte Unterkomposition.
+11. **Zuckt in Abständen, wirkt mechanisch?** Technisch sauber, aber jede
+    Betonung sieht gleich aus, kommt in ähnlichen Abständen und kehrt danach
+    zur Mitte zurück; Neigung wechselt stur links/rechts. → Regie-Durchgang:
+    pro Gedanke eine **Haltung**, die bleibt; Gesten nach Bedeutung wählen;
+    nur ein Akzent pro Satz; geplante Ruhe. Rig mit dem Gesten-Kern
+    (`regie-und-gespuer.md` §1–§5, `expressions.md` §2b). Prüfen mit Takt-,
+    Mitte-, Gleichheits- und Stummfilm-Test (`regie-und-gespuer.md` §8).
 
-Meist sind es 1, 3, 4 und 6 zusammen. Die Schnellkur in `rezepte.md` §1
+Meist sind es 1, 3, 4, 6 und 11 zusammen. Die Schnellkur in `rezepte.md` §1
 deckt sie in dieser Reihenfolge ab.
 
 ## 4. Zielaufbau in After Effects
@@ -82,7 +91,8 @@ Edy Szene (25 fps)
 ├─ Edy Körper           Unterkomposition; Ankerpunkt unten Mitte;
 │                       Skalierung/Drehung per Expression
 │   ├─ Bart             Ankerpunkt am Ansatz; Nachschwingen per Expression
-│   ├─ Brauen L / R     eigene Keys, 1–2 f vor dem Körper
+│   ├─ Brauen L / R     Position aus „Kanal Brauen“, 2 f vor dem Körper,
+│   │                   rechte Braue 1 f später und kleiner
 │   ├─ Augen            Blinzeln per Marker oder Ebenen-Tausch
 │   ├─ Mund             Unterkomposition mit Zeitverzerrung (Viseme aus Ch)
 │   └─ Koffer           Grafik (Deckel, Schale, Griff …)
@@ -90,8 +100,11 @@ Edy Szene (25 fps)
 └─ Hintergrund
 ```
 
-Kompositionsmarker der Szene: `A`, `a`, `Gedanke`, `Blinzeln`,
-`Blinzeln lang`, `Atem`.
+Kompositionsmarker der Szene tragen die **Gesten** (`kippen r`, `denken`,
+`betonen`, `aufrichten + schuetteln` …, Liste in `expressions.md` §2b)
+und die Augen (`Blinzeln`, `Blinzeln lang`, `Gedanke`). Ein hörbares
+Einatmen vor dem Satz: `aufrichten 0.4 langsam` kurz davor. Alte Marker
+`A`/`a` gelten weiter als `betonen 1` / `betonen 0.4`.
 
 ## 5. Ablauf von der PSD bis zum Render
 
@@ -108,14 +121,25 @@ Kompositionsmarker der Szene: `A`, `a`, `Gedanke`, `Blinzeln`,
    Das Gesicht muss in „Edy Körper“ bleiben, weil nur diese Ebene gestaucht
    und geneigt wird; Augen, Brauen oder Mund außerhalb würden stehen bleiben
    und über den Koffer rutschen.
-5. **Marker:** Betonungen mit Ziffernblock-\* setzen und benennen
-   (`rezepte.md` §2).
-6. **Schauspiel-Durchgang:** große Posen von Hand keyen (Neigung zum
-   Zuschauer, Haltung pro Satz), Expressions liefern Akzente und Physik
-   obendrauf. Brauen und Augen von Hand, versetzt.
+5. **Regie-Durchgang** vor jedem Marker: Text in Gedanken teilen, pro
+   Gedanke Haltung und höchstens eine Geste wählen, Ruhe planen, als Tabelle
+   mit Begründung zeigen (`regie-und-gespuer.md` §3). Erst nach Freigabe
+   weiter.
+6. **Marker setzen:** aus der Regie-Tabelle eine Textliste `regie.txt`
+   (Zeit, Geste, optional Dauer) und `regie_marker.jsx` laufen lassen, oder
+   von Hand mit Ziffernblock-\* (`rezepte.md` §2). Dann abspielen und die
+   vier Tests machen; einzelne Gesten über Stärke, `schnell`/`langsam` und
+   Markerzeit justieren. Von Hand gekeyte Posen auf Drehung/Position wirken
+   zusätzlich (die Expressions rechnen auf `value`).
 7. **Feinschliff:** Bart-Nachlauf prüfen, Blinzeln auf Gedankenwechsel,
-   Schatten, Bewegungsunschärfe.
+   Augen im Halten, Schatten, Bewegungsunschärfe.
 8. **Render und Abnahme** nach der Checkliste in `SKILL.md`.
+
+**Altes Rig aufrüsten:** Wurde `edy_rig.jsx` schon früher ausgeführt (Regler
+„Akzent A %“ usw.), im Skript oben `UEBERSCHREIBEN = true` setzen und erneut
+ausführen. Dann ersetzt es die Expressions und stellt „Vorbereitung %“ vom
+alten Wert 50 auf 30; die alten Regler werden nicht mehr gelesen und können
+danach gelöscht werden. Vorher Projekt mit Versionsnummer sichern.
 
 ## 6. Startwerte
 
@@ -123,19 +147,24 @@ Regler auf „Steuerung“ (von `edy_rig.jsx` angelegt):
 
 | Regler | Start | Bereich | Wirkung |
 |---|---|---|---|
-| Stauchen % | 0 | −10 … 10 | gehaltene Form; + gestaucht, − gestreckt |
-| Akzent A % | 4 | 3 … 6 | Stauchen auf dem Hauptakzent |
-| Akzent a % | 1,5 | 1 … 2,5 | Stauchen auf dem Nebenakzent |
-| Vorbereitung % | 50 | 30 … 70 | Streckung vor dem Akzent, in % des Akzents |
-| Akzent Frequenz | 3 | 2 … 4 | Schwingungen pro Sekunde |
-| Akzent Abklingen | 6 | 5 … 8 | höher = schneller ruhig |
-| Vorlauf Frames | 4 | 3 … 6 | Dauer der Vorbereitung |
-| Neigung Grad pro Prozent | 1,5 | 1 … 2 | Akzent A 4 % → Spitze ≈ 3,7° |
-| Neigung Richtung | 1 | −1 / 1 | erste Neigung nach rechts oder links |
+| Gesten Staerke % | 100 | 60 … 130 | alle Gesten größer oder kleiner |
+| Gesten Tempo % | 100 | 70 … 130 | unter 100 langsamer, ruhiger |
+| Variation % | 20 | 10 … 35 | Streuung von Stärke und Tempo je Marker |
+| Vorbereitung % | 30 | 0 … 60 | Ausholen vor einer Geste |
+| Nachgeben % | 10 | 0 … 20 | Einsinken in eine gehaltene Haltung |
+| Ueberschwingen % | 100 | 40 … 150 | Nachfedern der Gesten |
+| Vorlauf zum Ton Frames | 3 | 1 … 5 | Gipfel so viele Frames vor dem Marker |
+| Weg px | 20 | 10 … 40 | seitlicher Weg bei `zeigen`, `zurueck`, `huepfen` |
+| Stauchen % | 0 | −10 … 10 | gehaltene Grundform; + gestaucht |
 | Ton-Anteil % | 0 | 0 … 3 | feines Mitschwingen mit der Lautstärke |
 | Ton unten / oben | 4 / 14 | aus dem Diagramm | Lautstärkebereich, der wirkt |
+| Brauen Vorlauf Frames | 2 | 1 … 3 | Brauen führen den Körper |
+| Brauen px | 6 | 3 … 10 | Weg der Brauen bei Wert 1 |
 | Bart Nachlauf Frames | 3 | 2 … 5 | wie lange der Bart hinterherhängt |
 | Bart Zug Grad pro px | 0,05 | 0 … 0,1 | Mitschleifen bei seitlicher Bewegung |
+
+Dazu die sechs Kanal-Regler (Kanal Neigung, Hoehe, Naehe, X, Y, Brauen): Sie
+rechnen die Gesten aus und werden **nicht** von Hand gestellt.
 
 Weitere Werte: Brauen 1–2 f vor dem Körper; Blinzeln 2 · 1 · 3 Frames
 (lang 3 · 2 · 4); Mund 1–2 f vor dem Ton; Bewegungsunschärfe 180° / −90°;
@@ -143,19 +172,28 @@ beim Sprechen ±2–4 % Verformung, bei Hüpfern ±6–10 %.
 
 ## 7. Satzarten und Körpersprache [Empf.]
 
-| Satzart | Haltung | Akzent | Gesicht |
+Ausgangspunkt, nicht Schablone: Entscheidend ist der Gedanke hinter dem Satz
+(`regie-und-gespuer.md` §2–§5). Pro Satz höchstens **ein** Akzent.
+
+| Satzart | Haltung (Marker am Gedankenanfang) | Akzent | Gesicht |
 |---|---|---|---|
-| Aussage, Erklärung | leicht zum Zuschauer geneigt | ein `A` auf dem Kernwort | Brauen kurz hoch vor dem Kernwort |
-| Frage | Neigung zur Seite | `a` am Satzende | Brauen hoch, am Ende halten |
-| Aufzählung | Mitte | `a` je Punkt, Seite wechselt | kleine Blicksprünge |
-| Warnung, Achtung | etwas zurück, dann vor | `A` auf dem Warnwort | Brauen zusammen und runter |
-| Begrüßung, Freude | aufgerichtet | Hüpfer mit Landung | Brauen hoch, Lächeln-Visem wenn vorhanden |
-| Nachdenken | still, leicht gestreckt | keiner | Blick zur Seite, `Blinzeln lang` |
+| Aussage, Erklärung | `vor 0.6` zum Zuschauer | `betonen` auf dem einen Kernwort | Brauen führen den Akzent (automatisch) |
+| Frage | `kippen` zur Seite, bis zur Antwort halten | keiner, die Neigung ist die Frage | Brauen hoch, am Ende halten |
+| Aufzählung | `mitte` oder leichte Haltung | `nicken 0.5` je Punkt, **ohne** Seitenwechsel; den letzten Punkt etwas stärker | kleine Blicksprünge |
+| „alle“, „überall“ | – | `fegen` | Blick folgt |
+| Verneinung, Korrektur | `aufrichten` | `schuetteln` oder `hart` | Brauen runter, dann hoch |
+| Warnung, Achtung | `zurueck`, dann `vor` | `hart` auf dem Warnwort | Brauen zusammen und runter |
+| Überraschung | `zurueck` | – | Brauen hoch, `Blinzeln` |
+| Begrüßung, Freude | `aufrichten` | `huepfen` (einmal pro Szene) | Brauen hoch, Lächeln-Visem wenn vorhanden |
+| Nachdenken | `denken` | keiner | Blick zur Seite, `Blinzeln lang` |
+| Themenende | `mitte` oder `sacken 0.5` | – | Blinzeln |
 
 ## 8. Was Edy nicht tut
 
 - Kein Atmen, Schweben oder Pulsieren als Dauerschleife.
-- Nicht auf jeder Silbe wippen.
+- Nicht auf jeder Silbe wippen; keine Geste in festen Abständen.
+- Nicht nach jeder Geste zur Mitte zurück; Haltungen bleiben.
+- Nicht links/rechts im Wechsel neigen.
 - Keine Gummi-Verformung über 10 %; er ist ein Koffer, kein Ball.
 - Brauen nie spiegelgleich und nie im selben Frame.
 - Deckel oder Griff nicht flattern lassen: Nachschwingen ja, Zappeln nein.

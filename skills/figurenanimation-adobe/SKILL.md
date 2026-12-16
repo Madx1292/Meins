@@ -1,6 +1,6 @@
 ---
 name: figurenanimation-adobe
-description: Fachwissen für Figurenanimation mit Adobe After Effects, Photoshop und Character Animator – Funktionen, Bedienung, Rezepte, Tipps, Expressions und Skripte, damit eine sprechende Figur elastisch, plastisch und natürlich spielt statt steif zu wirken. Immer laden bei After Effects (AE), Photoshop-Ebenen für Animation, Character Animator (Ch), Puppets, Lip Sync, Mundformen/Visemen, Squash and Stretch, Stauchen/Strecken, Nachschwingen, Überlappung, Bart, Augen, Brauen, Blinzeln, Rig, Puppet-Pins/Marionettenwerkzeug, Duik, Expressions, Graph Editor, Bewegungsunschärfe oder ExtendScript – und immer bei der Koffer-Figur Edy. Auch wenn nur „wirkt zu steif“, „mach ihn lebendiger“, „elastischer“, „natürlicher bewegen“ oder „wie in Character Animator, nur besser“ gesagt wird.
+description: Fachwissen für Figurenanimation mit Adobe After Effects, Photoshop und Character Animator – Funktionen, Bedienung, Rezepte, Tipps, Expressions und Skripte, damit eine sprechende Figur elastisch, plastisch und natürlich spielt statt steif zu wirken. Immer laden bei After Effects (AE), Photoshop-Ebenen für Animation, Character Animator (Ch), Puppets, Lip Sync, Mundformen/Visemen, Squash and Stretch, Stauchen/Strecken, Nachschwingen, Überlappung, Bart, Augen, Brauen, Blinzeln, Rig, Puppet-Pins/Marionettenwerkzeug, Duik, Expressions, Graph Editor, Bewegungsunschärfe oder ExtendScript – und immer bei der Koffer-Figur Edy. Auch wenn nur „wirkt zu steif“, „mechanisch“, „roboterhaft“, „zuckt in Abständen“, „welche Bewegung passt wann“, „mach ihn lebendiger“, „elastischer“, „natürlicher bewegen“ oder „wie in Character Animator, nur besser“ gesagt wird.
 ---
 
 # Figurenanimation mit After Effects, Photoshop und Character Animator
@@ -37,21 +37,38 @@ Wie verlässlich welche Angabe ist, steht in `references/quellen.md`.
 - **Character Animator hat keine Skript-Schnittstelle.** Dort immer
   Klick-Anleitung.
 
-## Kernprinzip: Ohne Hände spielt der ganze Körper
+## Kernprinzip: Erst der Gedanke, dann die Bewegung
 
-1. **Betonung vor Bewegung:** ein, höchstens zwei operative Wörter pro Satz.
-   Dort sitzt der große Akzent. Alles andere bleibt klein.
-2. **Reihenfolge:** Augen und Brauen führen (1–2 Frames früher), der Körper
-   folgt, lose Teile (Bart, Griff) hängen nach (2–3 Frames).
-3. **Akzent als Bogen:** Vorbereitung → schneller Weg → Extrem auf dem Vokal →
-   Überschwingen → ruhiges Einschwingen.
-4. **Form statt Block:** Stauchen und Strecken mit gleicher Fläche, Neigung
-   aus dem Boden (Ankerpunkt unten). Für einen Koffer sparsam: ±2–4 % beim
-   Sprechen, bis ±10 % bei Hüpfern.
-5. **Halten lebt aus Augen und Ausschwingen,** nicht aus Dauerschleifen
-   (kein Atmen, Schweben, Pulsieren im Leerlauf).
-6. **Kein Twinning:** links und rechts nie gleich und nie im selben Frame.
-7. **Das Gesicht ist Teil der Form:** Ein aufgedrucktes Gesicht muss jede
+Mechanisch wirkt eine Figur, die auf einen Reiz reagiert (Marker,
+Lautstärke) statt auf einen Gedanken: gleiche Akzente in gleichen Abständen,
+nach jedem zurück in die Mitte, Seite im Wechsel. Das Publikum hört dann den
+Takt der Maschine. Lebendig wirkt sie, wenn jede Bewegung einen Grund im Text
+hat und die Gründe verschieden sind.
+
+1. **Bedeutung wählt die Bewegung:** Vor jedem Marker der Regie-Durchgang
+   (Gedanke → Absicht → Haltung → Geste, Stille einplanen). Ergebnis ist eine
+   Regie-Tabelle, die die Nutzerin sieht, bevor gebaut wird.
+   `references/regie-und-gespuer.md` §3–4.
+2. **Haltung statt Ausschlag:** Pro Gedanke eine Haltung, die bleibt; Akzente
+   setzen sich darauf. Innerhalb eines Gedankens nie zurück in die Mitte.
+3. **Wenige, verschiedene Akzente:** ein, höchstens zwei operative Wörter
+   pro Satz, und nicht jedes bekommt eine Körpergeste. Art (weich, hart,
+   Nicken, Schütteln …), Größe und Tempo wechseln. Ohne Hände spielt der
+   ganze Körper, aber sparsam.
+4. **Reihenfolge und Vorlauf:** Augen und Brauen führen, der Körper folgt,
+   lose Teile (Bart, Griff) hängen nach (2–3 Frames). Die Bewegung kommt
+   2–4 Frames **vor** der betonten Silbe an, nie danach. Nie alle Teile im
+   selben Frame am Gipfel.
+5. **Akzent als Bogen:** Vorbereitung → schneller Weg → Extrem →
+   Überschwingen → Einschwingen in die Haltung. Weicher Anfang, sonst zuckt
+   es.
+6. **Form statt Block, aber formfest:** Stauchen und Strecken mit gleicher
+   Fläche, Neigung aus dem Boden (Ankerpunkt unten). Für einen Koffer
+   sparsam: ±2–4 % beim Sprechen, bis ±10 % bei Hüpfern, kein Flattern.
+7. **Halten lebt aus Augen und Nachgeben** in die Haltung, nicht aus
+   Dauerschleifen (kein Atmen, Schweben, Pulsieren im Leerlauf).
+8. **Kein Twinning:** links und rechts nie gleich und nie im selben Frame.
+9. **Das Gesicht ist Teil der Form:** Ein aufgedrucktes Gesicht muss jede
    Verformung mitmachen. Darum liegen Körper und Gesicht (Augen, Brauen,
    Mund) in **derselben** Unterkomposition, und gestaucht und geneigt wird
    nur diese als Ganzes. Liegen Gesichtsteile als eigene Ebenen in der Szene
@@ -60,28 +77,37 @@ Wie verlässlich welche Angabe ist, steht in `references/quellen.md`.
    eine eigene Ebene mit Ankerpunkt am Ansatz. Diesen Grund beim Anleiten
    immer mit aussprechen.
 
-Einzelheiten und Zahlen: `references/schauspiel-und-timing.md`.
+Einzelheiten und Zahlen: `references/regie-und-gespuer.md` (wann was) und
+`references/schauspiel-und-timing.md` (wie).
 
 ## Ablauf
 
 1. **Diagnose:** Erst ansehen, dann ändern. Checkliste in
    `references/edy.md` §3 (gilt für jede Figur). Fragen, was fehlt (Ebenen,
-   Bildrate, Version, wie die Bewegung heute entsteht).
-2. **Photoshop vorbereiten:** Struktur, verdeckte Flächen ausmalen, 2×
+   Bildrate, Version, wie die Bewegung heute entsteht, Text und Ton).
+2. **Regie-Durchgang:** Text in Gedanken teilen, Absicht als Verb, Haltung
+   pro Gedanke, Fokuswort pro Satz, Geste nach Bedeutung aus dem
+   Gestenvokabular, Stille. Regie-Tabelle und Marker-Liste zeigen und
+   abstimmen. `references/regie-und-gespuer.md` §3, §4, §9.
+3. **Photoshop vorbereiten:** Struktur, verdeckte Flächen ausmalen, 2×
    Größe, Namen für Ch. `references/photoshop.md`, Skript
    `ps_ebenen_pruefen.jsx`.
-3. **Character Animator:** Lip Sync berechnen, nachbessern, übergeben.
+4. **Character Animator:** Lip Sync berechnen, nachbessern, übergeben.
    `references/character-animator.md`, `references/ch-nach-ae.md`, Skript
    `mund_komposition.jsx`.
-4. **After-Effects-Rig:** Gesicht und Körper in eine Unterkomposition
-   (Grund siehe Kernprinzip 7), Ankerpunkt unten (sonst staucht und kippt
-   die Figur um die Mitte und schwebt), Steuerung und Expressions. `references/ae-verformung-und-rig.md`,
-   `references/expressions.md`, Skript `edy_rig.jsx`.
-5. **Schauspiel-Durchgang:** Marker auf Betonungen, große Posen von Hand,
-   Brauen und Augen versetzt. `references/rezepte.md` §2, §6.
-6. **Feinschliff:** Nachschwingen, Blinzeln, Schatten, Easing,
-   Bewegungsunschärfe. `references/after-effects-grundlagen.md`.
-7. **Render und Abnahme** (Checkliste unten).
+5. **After-Effects-Rig:** Gesicht und Körper in eine Unterkomposition
+   (Grund siehe Kernprinzip 9), Ankerpunkt unten (sonst staucht und kippt
+   die Figur um die Mitte und schwebt), Gesten-Kern und Kanäle.
+   `references/ae-verformung-und-rig.md`, `references/expressions.md` §2,
+   Skript `edy_rig.jsx`.
+6. **Marker nach Regie:** Marker-Liste mit `regie_marker.jsx` einlesen oder
+   von Hand setzen, dann ansehen und nachbessern (Kanäle im
+   Diagrammeditor, bei Bedarf in Keys umwandeln). Brauen und Augen versetzt.
+   `references/rezepte.md` §2, §6.
+7. **Feinschliff:** Nachschwingen, Blinzeln auf Gedankenwechsel, Schatten,
+   Easing, Bewegungsunschärfe. `references/after-effects-grundlagen.md`.
+8. **Render und Abnahme** (Checkliste unten, mit den vier Tests aus
+   `references/regie-und-gespuer.md` §8).
 
 Nicht jede Aufgabe braucht alle Schritte. Bei einer Einzelfrage („wie
 stelle ich Hold-Keys ein?“) direkt die passende Datei lesen und antworten.
@@ -90,10 +116,11 @@ stelle ich Hold-Keys ein?“) direkt die passende Datei lesen und antworten.
 
 | Frage, Aufgabe | Datei |
 |---|---|
+| Wirkt mechanisch, zuckt im Takt; welche Bewegung wann; Regie-Tabelle, Gestenvokabular, Stille, Tests | `references/regie-und-gespuer.md` |
 | Edy: was bekannt ist, Diagnose, Aufbau, Startwerte, Satzarten | `references/edy.md` |
 | Steif → lebendig, Lip-Sync-Abnahme, Hüpfer, Fehlerbilder, Ch oder AE? | `references/rezepte.md` |
 | Betonung, Reihenfolge, Halten, Blinzeln, Lip-Sync-Timing, Dosis | `references/schauspiel-und-timing.md` |
-| Fertige Expressions (Stauchen, Akzente, Überschwingen, Bart, Feder, Drift, Ton, Blinzeln) | `references/expressions.md` |
+| Fertige Expressions (Gesten-Kern, Stauchen, Überschwingen, Bart, Feder, Drift, Ton, Blinzeln) | `references/expressions.md`; Kern zum Einfügen: `assets/gesten_kern_expression.js` |
 | Puppet-Pins, Null-Steuerungen, Verformer, Duik, Kaufwerkzeuge, Rig-Rezept | `references/ae-verformung-und-rig.md` |
 | AE-Neuerungen, Projektaufbau, Graph Editor, Easing, Unschärfe, Formebenen, Ton, Rendern, Kürzel | `references/after-effects-grundlagen.md` |
 | Ch-Oberfläche, Puppet-Aufbau, Griffe, Verhalten mit Reglern, Lip Sync, Aufnahme, Export, Fehler | `references/character-animator.md` |
@@ -109,11 +136,12 @@ gebraucht wird.
 
 | Skript | Wo | Wozu |
 |---|---|---|
-| `scripts/edy_rig.jsx` | AE, Körper-Ebene ausgewählt | Steuer-Null mit Reglern, Ankerpunkt unten, Stauchen/Neigen auf Markern `A`/`a` mit Vorbereitung, Bart-Nachschwingen, Log |
+| `scripts/edy_rig.jsx` | AE, Körper-Ebene ausgewählt | Steuer-Null mit Reglern und Gesten-Kanälen, Ankerpunkt unten, Körper (Skalierung, Drehung, Position) liest die Kanäle, Bart schleppt nach, Brauen führen, Log |
+| `scripts/regie_marker.jsx` | AE, Szene offen | Marker aus einer Regie-Liste anlegen oder vorhandene Marker als Liste ausgeben |
 | `scripts/mund_komposition.jsx` | AE, Mund-Komposition offen | Viseme im Raster für „Copy Visemes for After Effects“ anordnen |
 | `scripts/ps_ebenen_pruefen.jsx` | PS, PSD offen | Ebenenbaum und Fehlerbericht für Character Animator (ändert nichts) |
 
-Alle drei sind in einer Simulation geprüft, aber **noch nicht in echtem
+Alle vier sind in einer Simulation geprüft, aber **noch nicht in echtem
 AE/PS gelaufen**. Beim ersten Einsatz an einer Kopie testen, Log lesen,
 Ergebnis ansehen. Einstellungen stehen oben im jeweiligen Skript.
 
@@ -133,13 +161,20 @@ Ergebnis ansehen. Einstellungen stehen oben im jeweiligen Skript.
 
 Vor jeder Lieferung durchgehen und das Ergebnis nennen:
 
+- [ ] Jede Bewegung hat einen Grund im Text (Regie-Tabelle); viele
+      Betonungen bleiben ohne Körpergeste.
 - [ ] Ein großer Akzent pro Satz, auf dem operativen Wort; kein Wippen auf
       jeder Silbe.
-- [ ] Brauen führen, Bart hängt nach; nichts bewegt sich im Gleichschritt;
-      kein Twinning.
+- [ ] Takt-Test: Der nächste Akzent ist nicht vorhersagbar; keine zwei
+      Gesten gleich (Art, Größe, Tempo); Seite nicht im Wechsel.
+- [ ] Mitte-Test: Innerhalb eines Gedankens kein Zurück in die Mitte;
+      Haltungen wechseln an Gedankengrenzen.
+- [ ] Stummfilm-Test: Frage, Verneinung, Freude sind ohne Ton erkennbar.
+- [ ] Bild vor Ton (2–4 Frames). Brauen führen, Bart hängt nach; nichts im
+      Gleichschritt; kein Twinning.
 - [ ] Jede Bewegung mit Vorbereitung und Ausschwingen; keine linearen Keys.
-- [ ] Halten lebt (Augen, Blinzeln auf Gedankenwechsel, Ausschwingen); keine
-      sichtbare Dauerschleife.
+- [ ] Halten lebt (Augen, Blinzeln auf Gedankenwechsel, Nachgeben in die
+      Haltung); keine sichtbare Dauerschleife.
 - [ ] Lip Sync: Mund 1–2 Frames vor dem Ton, M/B/P mindestens 2 Frames zu,
       kein Flackern.
 - [ ] Verformung im Rahmen (Sprechen ±2–4 %, Hüpfer ≤ ±10 %), Fläche bleibt
