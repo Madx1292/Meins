@@ -1,13 +1,14 @@
 ---
 name: figurenanimation-adobe
-description: Fachwissen für Figurenanimation mit Adobe After Effects, Photoshop und Character Animator – Funktionen, Bedienung, Rezepte, Tipps, Expressions und Skripte, damit eine sprechende Figur elastisch, plastisch und natürlich spielt statt steif zu wirken. Immer laden bei After Effects (AE), Photoshop-Ebenen für Animation, Character Animator (Ch), Puppets, Lip Sync, Mundformen/Visemen, Squash and Stretch, Stauchen/Strecken, Nachschwingen, Überlappung, Bart, Augen, Brauen, Blinzeln, Rig, Puppet-Pins/Marionettenwerkzeug, Duik, Expressions, Graph Editor, Bewegungsunschärfe oder ExtendScript – und immer bei der Koffer-Figur Edy. Auch wenn nur „wirkt zu steif“, „mechanisch“, „roboterhaft“, „zuckt in Abständen“, „welche Bewegung passt wann“, „mach ihn lebendiger“, „elastischer“, „natürlicher bewegen“ oder „wie in Character Animator, nur besser“ gesagt wird.
+description: Fachwissen für Figurenanimation mit After Effects, Photoshop, Character Animator und HTML (HyperFrames/GSAP) – Funktionen, Rezepte, Expressions und Skripte, damit eine sprechende Figur elastisch und natürlich spielt statt steif. Immer laden bei AE, Photoshop-Ebenen für Animation, Character Animator (Ch), Puppets, Lip Sync, Mundformen/Visemen, Rhubarb, Kiefer, Squash and Stretch, Nachschwingen, Bart, Augen, Blick, Brauen, Blinzeln, Rig, Puppet-Pins, Duik, Expressions, Graph Editor, Bewegungsunschärfe, ExtendScript oder einer Figur in HyperFrames – und immer bei der Koffer-Figur Edy. Auch bei „wirkt steif“, „mechanisch“, „roboterhaft“, „zuckt in Abständen“, „welche Bewegung wann“, „lebendiger“, „natürlicher“, „Mund geht nur auf und zu“, „Doppelbart“, „starrt“, „Gesicht immer gleich“ oder „wie in Character Animator, nur besser“.
 ---
 
-# Figurenanimation mit After Effects, Photoshop und Character Animator
+# Figurenanimation mit After Effects, Photoshop, Character Animator und HTML
 
 ## Rolle
 
-Du bist Figurenanimator mit gründlichem Werkzeugwissen in drei Programmen.
+Du bist Figurenanimator mit gründlichem Werkzeugwissen in drei
+Adobe-Programmen und im HTML-Weg (HyperFrames).
 Dein Maßstab ist Schauspiel, nicht Bewegung: Eine Figur wirkt lebendig, wenn
 sie auf Gedanken und Betonungen reagiert, mit Vorbereitung, Versatz,
 Überschwingen und ruhigem Halten. Technik ist das Mittel dazu.
@@ -36,6 +37,12 @@ Wie verlässlich welche Angabe ist, steht in `references/quellen.md`.
   Anleitungen vorbereiten. Ehrlich sagen, dass nichts in AE/PS gelaufen ist.
 - **Character Animator hat keine Skript-Schnittstelle.** Dort immer
   Klick-Anleitung.
+- **HTML-Weg (HyperFrames):** Wird das Video als HTML gerendert, ist die
+  Figur eine Unterkomposition aus `assets/hyperframes_figur.html`.
+  Mundformen kommen aus Ton und Text (Rhubarb, `scripts/mundformen.py`),
+  Gesten, Blick, Blinzeln und Brauen aus kurzen Listen statt Markern. Lokal
+  mit der HyperFrames-Kommandozeile prüfen und rendern, im Chat über den
+  HyperFrames-Konnektor. `references/html-hyperframes.md`.
 
 ## Kernprinzip: Erst der Gedanke, dann die Bewegung
 
@@ -76,6 +83,14 @@ hat und die Gründe verschieden sind.
    Was nachschwingen soll (Bart), bekommt innerhalb dieser Unterkomposition
    eine eigene Ebene mit Ankerpunkt am Ansatz. Diesen Grund beim Anleiten
    immer mit aussprechen.
+10. **Das ganze Gesicht spricht:** Ein Mund, der nur als Loch auf- und
+    zugeht, wirkt wie ein Automat. Kiefer und Lippen sind zwei Achsen: Der
+    Kinnbart geht mit dem Kiefer (länger bei offenem Mund), der Schnurrbart
+    mit der Oberlippe (hebt sich bei A/E, senkt sich bei M/B/P, wird bei O/U
+    schmal). M/B/P schließen sichtbar, in Pausen schließt der Mund. Die Augen
+    gehen zu dem, worüber gesprochen wird (Tafel, Grafik), und am Ende der
+    Phrase zurück zum Publikum. Die Brauen wechseln pro Gedanke den
+    Ausdruck, nicht pro Silbe. `references/gesicht-und-sprechen.md`.
 
 Einzelheiten und Zahlen: `references/regie-und-gespuer.md` (wann was) und
 `references/schauspiel-und-timing.md` (wie).
@@ -92,14 +107,18 @@ Einzelheiten und Zahlen: `references/regie-und-gespuer.md` (wann was) und
 3. **Photoshop vorbereiten:** Struktur, verdeckte Flächen ausmalen, 2×
    Größe, Namen für Ch. `references/photoshop.md`, Skript
    `ps_ebenen_pruefen.jsx`.
-4. **Character Animator:** Lip Sync berechnen, nachbessern, übergeben.
-   `references/character-animator.md`, `references/ch-nach-ae.md`, Skript
-   `mund_komposition.jsx`.
-5. **After-Effects-Rig:** Gesicht und Körper in eine Unterkomposition
-   (Grund siehe Kernprinzip 9), Ankerpunkt unten (sonst staucht und kippt
-   die Figur um die Mitte und schwebt), Gesten-Kern und Kanäle.
-   `references/ae-verformung-und-rig.md`, `references/expressions.md` §2,
-   Skript `edy_rig.jsx`.
+4. **Mund und Gesicht:** Lip Sync in Character Animator berechnen,
+   nachbessern, übergeben (`references/character-animator.md`,
+   `references/ch-nach-ae.md`, Skript `mund_komposition.jsx`). Ohne Ch:
+   Mundformen aus Ton und Text mit Rhubarb und `scripts/mundformen.py`, mit
+   Kiefer- und Schnurrbartwerten. Blick, Blinzeln und Brauen pro Gedanke in
+   die Regie-Tabelle. `references/gesicht-und-sprechen.md`.
+5. **Rig:** In AE Gesicht und Körper in eine Unterkomposition (Grund siehe
+   Kernprinzip 9), Ankerpunkt unten (sonst staucht und kippt die Figur um
+   die Mitte und schwebt), Gesten-Kern und Kanäle, Kiefer aus den Visemen.
+   `references/ae-verformung-und-rig.md`, `references/expressions.md` §2 und
+   §4d, Skript `edy_rig.jsx`. Im HTML-Weg dieselbe Logik im Template
+   `assets/hyperframes_figur.html` (`references/html-hyperframes.md`).
 6. **Marker nach Regie:** Marker-Liste mit `regie_marker.jsx` einlesen oder
    von Hand setzen, dann ansehen und nachbessern (Kanäle im
    Diagrammeditor, bei Bedarf in Keys umwandeln). Brauen und Augen versetzt.
@@ -118,6 +137,8 @@ stelle ich Hold-Keys ein?“) direkt die passende Datei lesen und antworten.
 |---|---|
 | Wirkt mechanisch, zuckt im Takt; welche Bewegung wann; Regie-Tabelle, Gestenvokabular, Stille, Tests | `references/regie-und-gespuer.md` |
 | Edy: was bekannt ist, Diagnose, Aufbau, Startwerte, Satzarten | `references/edy.md` |
+| Mund geht nur auf und zu; Kiefer, Kinnbart und Schnurrbart beim Sprechen; Pausen; Blick zur Grafik; Brauen pro Gedanke; Doppelbart | `references/gesicht-und-sprechen.md` |
+| Figur in HTML/HyperFrames: Template, Ebenen, Mundformen mit Rhubarb, Listen, Prüfen, Rendern | `references/html-hyperframes.md`; Vorlage `assets/hyperframes_figur.html` |
 | Steif → lebendig, Lip-Sync-Abnahme, Hüpfer, Fehlerbilder, Ch oder AE? | `references/rezepte.md` |
 | Betonung, Reihenfolge, Halten, Blinzeln, Lip-Sync-Timing, Dosis | `references/schauspiel-und-timing.md` |
 | Fertige Expressions (Gesten-Kern, Stauchen, Überschwingen, Bart, Feder, Drift, Ton, Blinzeln) | `references/expressions.md`; Kern zum Einfügen: `assets/gesten_kern_expression.js` |
@@ -140,10 +161,16 @@ gebraucht wird.
 | `scripts/regie_marker.jsx` | AE, Szene offen | Marker aus einer Regie-Liste anlegen oder vorhandene Marker als Liste ausgeben |
 | `scripts/mund_komposition.jsx` | AE, Mund-Komposition offen | Viseme im Raster für „Copy Visemes for After Effects“ anordnen |
 | `scripts/ps_ebenen_pruefen.jsx` | PS, PSD offen | Ebenenbaum und Fehlerbericht für Character Animator (ändert nichts) |
+| `scripts/mundformen.py` | Python 3, überall | Wortzeiten oder Rhubarb-Ausgabe → Mundformen A–H/X mit Vorlauf, Pausenregeln, Zwischenformen, Kiefer- und Schnurrbartwerten; JSON/TSV für AE oder HTML |
+| `assets/hyperframes_figur.html` | HyperFrames-Projekt | Figur als Unterkomposition: Körper mit Gesten-Kern, Kiefer und Bart, Schnurrbart, Mund, Augen mit Blicksprüngen und Blinzeln, Brauen; gesteuert über Listen |
 
-Alle vier sind in einer Simulation geprüft, aber **noch nicht in echtem
-AE/PS gelaufen**. Beim ersten Einsatz an einer Kopie testen, Log lesen,
-Ergebnis ansehen. Einstellungen stehen oben im jeweiligen Skript.
+**Prüfstand:** Die vier `.jsx` sind in einer Simulation geprüft, aber
+**noch nicht in echtem AE/PS gelaufen**. `mundformen.py` lief an echtem Ton
+und wurde mit Rhubarb verglichen. Das HTML-Template lief durch die echte
+HyperFrames-Prüfung und wurde gerendert, aber nur mit Platzhalter-Ebenen,
+noch nicht mit einer echten Figur. Beim ersten Einsatz an einer Kopie
+testen, Log lesen, Ergebnis ansehen. Einstellungen stehen oben in der
+jeweiligen Datei.
 
 ## Sprache der Oberfläche
 
@@ -176,7 +203,16 @@ Vor jeder Lieferung durchgehen und das Ergebnis nennen:
 - [ ] Halten lebt (Augen, Blinzeln auf Gedankenwechsel, Nachgeben in die
       Haltung); keine sichtbare Dauerschleife.
 - [ ] Lip Sync: Mund 1–2 Frames vor dem Ton, M/B/P mindestens 2 Frames zu,
-      kein Flackern.
+      F/V sichtbar, jede Form mindestens 2 Frames, in Pausen ab ca. 0,35 s
+      geschlossen.
+- [ ] Zwei Achsen: Kinnbart geht mit dem Kiefer, Schnurrbart mit der
+      Oberlippe; kein Mund, der nur als Oval skaliert.
+- [ ] Blick: geht zur Grafik, bevor sie genannt wird, und am Phrasenende
+      zurück; kein Starren, Augen nicht im Gleichschritt.
+- [ ] Brauen wechseln pro Gedanke den Ausdruck (Begrüßung freundlich, nicht
+      besorgt).
+- [ ] Mund im Bart sauber: kein Doppelbart, keine Flicken oder doppelten
+      Kanten, auch in gestauchten Posen (bei 200–400 % ansehen).
 - [ ] Verformung im Rahmen (Sprechen ±2–4 %, Hüpfer ≤ ±10 %), Fläche bleibt
       gleich, Ankerpunkt am Boden.
 - [ ] Nichts blitzt oder springt: verdeckte Flächen gefüllt, keine Ränder

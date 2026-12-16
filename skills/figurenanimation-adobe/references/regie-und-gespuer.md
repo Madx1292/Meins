@@ -88,17 +88,24 @@ am besten und korrigiert Bedeutung schneller als Bewegung.
    Ren 2018)
 5. **Stille planen:** Am Ende jeder Phrase und in jeder Pause hält Edy die
    Haltung, die Augen leben. Wo erscheint eine Grafik? Dort hält er (die
-   Grafik ist der andere Schauspieler).
-6. **Rhythmus prüfen:** Abstände ungleich? Groß und klein gemischt? Schnell
+   Grafik ist der andere Schauspieler) und **schaut sie an**: Blick
+   0,5–1 s bevor er das Wort sagt, das sie meint, am Satzende zurück zum
+   Zuschauer (`gesicht-und-sprechen.md` §6).
+6. **Gesicht pro Gedanke:** Brauen-Ausdruck je Gedanke (Grundausdruck
+   freundlich, Sorge nur bei Warnungen), Blinzeln an Gedankenwechseln, Blick
+   als eigene Spalte (`gesicht-und-sprechen.md` §6–7).
+7. **Rhythmus prüfen:** Abstände ungleich? Groß und klein gemischt? Schnell
    und langsam gemischt? Kein Schema bei der Seite?
-7. **Marker-Liste schreiben** (Zeit, Kommentar, ggf. Dauer) für
-   `scripts/regie_marker.jsx` oder zum Setzen von Hand.
+8. **Marker-Liste schreiben** (Zeit, Kommentar, ggf. Dauer) für
+   `scripts/regie_marker.jsx` oder zum Setzen von Hand; in HTML dieselben
+   Einträge als Listen (`html-hyperframes.md` §5).
 
 **Vorlage Regie-Tabelle:**
 
-| Zeit | Text | Gedanke / Absicht | Haltung | Geste (Marker) | Tempo | Gesicht | Warum |
-|---|---|---|---|---|---|---|---|
-| 0:00,9 | „… deinem **Koffer** …“ | neugierig machen | vor | `vor 0.7` | 14 f | Brauen leicht runter, Blick zum Zuschauer | vertraulich, zieht heran |
+| Zeit | Text | Gedanke / Absicht | Haltung | Geste (Marker) | Tempo | Blick | Ausdruck (Brauen) | Warum |
+|---|---|---|---|---|---|---|---|---|
+| 0:00,9 | „… deinem **Koffer** …“ | neugierig machen | vor | `vor 0.7` | 14 f | Zuschauer | freundlich, Brauen leicht runter | vertraulich, zieht heran |
+| 0:03,2 | „… diese **Liste** …“ (Tafel erscheint 0:02,0) | zeigen | zeigen l | `zeigen l` | 10 f | ab 0:02,3 zur Tafel, am Satzende zurück | hoch | Zuschauer folgt dem Blick zur Grafik |
 
 ## 4. Gestenvokabular: Bedeutung → Geste
 
