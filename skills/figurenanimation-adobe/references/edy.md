@@ -21,6 +21,24 @@ anderen Dateien; hier steht, wie sie für Edy zusammenkommen.
 Mund. Keine Hände, keine Beine. Lip Sync aus Character Animator ist gut.
 Die Bewegung wirkt zu starr. Ziel: plastischer, elastischer, natürlicher.
 Gearbeitet wird in Photoshop, Character Animator und After Effects.
+Eine Fassung (Dezember 2026, englischer Sprecher, 46 s) wurde in HyperFrames
+als HTML gebaut und gerendert; dafür gilt `html-hyperframes.md`.
+
+**Was an dieser Fassung auffiel** (Bild für Bild angesehen, Mund gegen Ton
+gemessen) und was künftig zu prüfen ist:
+
+- Körper ruhig und ohne Takt-Zucken, Blinzeln an Gedankenwechseln, Auftritt
+  mit Bewegungsunschärfe: gut.
+- Mund war ein ovales Loch, das nur größer und kleiner wurde, keine echten
+  Mundformen; schloss in einer Einstellung nie (auch nicht bei
+  „business“, „partner“) und stand in Pausen halb offen; dort lief er dem
+  Ton etwa 8 Frames hinterher.
+- Bart und Schnurrbart standen beim Sprechen still.
+- **Doppelbart:** Um den Mund lag eine glatte graue Fläche mit harter Kante
+  und ohne Haarstruktur zwischen Schnurrbart und Bart, vermutlich der
+  Abdeckflicken der Mundbilder (`photoshop.md` §5).
+- Brauen die ganze Zeit besorgt, auch bei „Hi, I'm Eddie“; Blick immer starr
+  nach vorn, nie zu den Tafeln.
 
 **Vor der ersten Änderung klären oder ansehen** (nicht raten):
 
@@ -44,10 +62,18 @@ Ohne Hände gibt es keine Gesten. Der Körper übernimmt sie:
 | Kopf schief, Zweifel | seitliche Neigung, eine Braue hoch |
 | Freude, Begrüßung | kleiner Hüpfer mit Landung |
 | Zurückweichen | Neigung nach hinten, Brauen runter |
+| Kiefer beim Sprechen | Bart wird bei offenen Vokalen länger, Schnurrbart hebt sich; bei M/B/P alles zu |
+| Blick zum Gesprächspartner, zum Bild | Augen wandern zu Tafel oder Grafik, kurz bevor sie erscheint, dann zurück zum Zuschauer |
 
 Das Gesicht ist auf den Koffer gedruckt und muss jede Verformung mitmachen.
 Darum liegen Körper und Gesicht in **einer** Unterkomposition, die als Ganzes
 verformt wird (`ae-verformung-und-rig.md` §1).
+
+**Das Gesicht spielt mit, nicht nur der Mund.** Edys menschlichster Teil
+ist sein Gesicht. Was eine sprechende Figur lebendig macht, steht in
+`gesicht-und-sprechen.md`: Bart als Kiefer, Mund schließt bei M/B/P und in
+Pausen, Blick wandert zu den Grafiken, Brauen wechseln mit jedem Gedanken,
+Grundausdruck freundlich statt besorgt.
 
 ## 3. Diagnose: Warum wirkt er starr?
 
@@ -163,8 +189,12 @@ Regler auf „Steuerung“ (von `edy_rig.jsx` angelegt):
 | Bart Nachlauf Frames | 3 | 2 … 5 | wie lange der Bart hinterherhängt |
 | Bart Zug Grad pro px | 0,2 | 0,05 … 0,4 | wie stark der Bart bei seitlicher Bewegung des Ansatzes zurückbleibt |
 | Bart Dehnen % pro px | 0,15 | 0 … 0,3 | wie stark der Bart bei Auf und Ab kurz länger oder kürzer wird (Fläche bleibt) |
+| Kiefer Dehnen % | 6 | 3 … 10 | so viel länger wird der Bart bei weit offenem Mund („Aa“); der Bart ist der Kiefer |
+| Schnurrbart px | 4 | 2 … 6 | Schnurrbart hebt sich bei offenem Mund, drückt bei M/B/P nach unten |
+| Schnurrbart breit % | 5 | 0 … 8 | Schnurrbart breiter bei E/I, schmaler bei U/O |
+| Mund Glaetten Frames | 1 | 0 … 2 | Kiefer gleitet über so viele Frames; 0 = harte M-Schlüsse |
 
-Beide Bart-Werte hängen von Edys Größe im Bild ab (Pixel): Ist er groß
+Die Bart-Werte „Zug“ und „Dehnen pro px“ hängen von Edys Größe im Bild ab (Pixel): Ist er groß
 im Bild, kleiner stellen. Beim Umstieg vom alten Rig stellt `edy_rig.jsx`
 den alten Wert 0,05 auf 0,2, weil die neue Messung anders rechnet.
 
@@ -182,7 +212,7 @@ Ausgangspunkt, nicht Schablone: Entscheidend ist der Gedanke hinter dem Satz
 
 | Satzart | Haltung (Marker am Gedankenanfang) | Akzent | Gesicht |
 |---|---|---|---|
-| Aussage, Erklärung | `vor 0.6` zum Zuschauer | `betonen` auf dem einen Kernwort | Brauen führen den Akzent (automatisch) |
+| Aussage, Erklärung | `vor 0.6` zum Zuschauer | `betonen` auf dem einen Kernwort | Brauen führen den Akzent (automatisch); erscheint eine Tafel, Blick kurz hin und zurück |
 | Frage | `kippen` zur Seite, bis zur Antwort halten | keiner, die Neigung ist die Frage | Brauen hoch, am Ende halten |
 | Aufzählung | `mitte` oder leichte Haltung | `nicken 0.5` je Punkt, **ohne** Seitenwechsel; den letzten Punkt etwas stärker | kleine Blicksprünge |
 | „alle“, „überall“ | – | `fegen` | Blick folgt |
@@ -202,6 +232,10 @@ Ausgangspunkt, nicht Schablone: Entscheidend ist der Gedanke hinter dem Satz
 - Keine Gummi-Verformung über 10 %; er ist ein Koffer, kein Ball.
 - Brauen nie spiegelgleich und nie im selben Frame.
 - Deckel oder Griff nicht flattern lassen: Nachschwingen ja, Zappeln nein.
+- Nicht mit halb offenem Mund in Pausen stehen; nicht mit starrem Bart
+  sprechen.
+- Nicht die ganze Zeit dieselbe Brauen-Stellung (etwa dauernd besorgt) und
+  nicht die ganze Zeit starr geradeaus schauen.
 
 ## 9. Wenn Edy in Character Animator bleiben soll
 

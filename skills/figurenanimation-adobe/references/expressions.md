@@ -15,7 +15,7 @@ einer Kopie testen.
 1. Stauchen und Strecken mit Volumenerhalt
 2. Gesten auf Markern (Gesten-Kern)
 3. Überschwingen und Nachfedern
-4. Verzögerung und Nachschwingen (Bart, Brauen)
+4. Verzögerung und Nachschwingen (Bart, Brauen); 4d Kiefer und Schnurrbart
 5. Feder-Folger
 6. Wiggle, Rauschen, ruhige Drift
 7. Ton als Antrieb
@@ -399,6 +399,72 @@ value + tg.valueAtTime(time - framesToTime(2));
 ```
 Ungleiche Brauen: der linken 1 Frame, der rechten 2 Frames Verzögerung
 geben und die Ausschläge unterschiedlich groß wählen (kein Twinning).
+
+**4d · Kiefer und Schnurrbart aus den Visemen** [A] – Bei einer Figur mit
+Bart ist der Bart der Kiefer. Öffnet sich nur das Mundloch und Bart und
+Schnurrbart stehen still, sieht es aus, als ginge ein Loch auf, nicht als
+spräche jemand. Darum leitet das Rig aus dem gerade gezeigten Visem drei
+Werte ab und lässt Bart und Schnurrbart damit spielen. Voraussetzung: Die
+Mund-Ebene ist eine Unterkomposition mit Zeitverzerrung, wie „Copy Visemes
+for After Effects“ sie liefert (Reihenfolge Neutral, Aa, D, Ee, F, L, M, Oh,
+R, S, Uh, W-Oo). `edy_rig.jsx` legt das an (Schritt 7).
+
+```js
+// 3D-Punkt-Steuerung "Mund Werte" auf der Mund-Ebene
+// [Kiefer 0..1, Schnurrbart hoch -1..1, Schnurrbart breit -1..1]
+// Reihenfolge: Neutral, Aa, D, Ee, F, L, M, Oh, R, S, Uh, W-Oo
+var J = [0, 1, 0.2, 0.25, 0.1, 0.35, 0, 0.6, 0.3, 0.15, 0.45, 0.3];
+var H = [0, 0.6, 0.1, 0.2, -0.15, 0.25, -0.35, 0.25, 0.1, 0.1, 0.2, 0.05];
+var B = [0, 0.1, 0.25, 0.4, 0.1, 0.1, 0.05, -0.2, 0, 0.3, -0.25, -0.45];
+var fdM = source.frameDuration;
+function slot(t) {
+  var v = timeRemap.valueAtTime(t);
+  var s = Math.round(v >= 0.5 ? v : v / fdM);   // Sekunden oder Frames
+  return (s < 0 || s > 11) ? 0 : s;
+}
+var n = 1;   // Glätten über ±n Frames (Regler "Mund Glaetten Frames")
+var fd = thisComp.frameDuration, sj = 0, sh = 0, sb = 0, sg = 0;
+for (var i = -n; i <= n; i++) {
+  var g = n + 1 - Math.abs(i);
+  var s = slot(time + i * fd);
+  sj += g * J[s]; sh += g * H[s]; sb += g * B[s]; sg += g;
+}
+[sj / sg, sh / sg, sb / sg];
+```
+
+```js
+// Schnurrbart > Position: hebt sich bei offenem Mund, drückt bei M/B/P
+var w = thisComp.layer("Mund").effect("Mund Werte")(1).value;
+var px = 4;   // Regler "Schnurrbart px"
+var e = [value[0], value[1] - w[1] * px];
+if (value.length > 2) { e.push(value[2]); }
+e;
+```
+
+```js
+// Schnurrbart > Skalierung: breiter bei E/I, schmaler bei U/O
+var w = thisComp.layer("Mund").effect("Mund Werte")(1).value;
+var b = 1 + w[2] * 5 / 100;   // Regler "Schnurrbart breit %"
+var e = [value[0] * b, value[1]];
+if (value.length > 2) { e.push(value[2]); }
+e;
+```
+
+Der Bart bekommt den Kiefer in seiner Skalierung dazu: Faktor
+`1 + Kiefer · Kiefer Dehnen % / 100` auf die Länge, die Breite geteilt
+(Fläche bleibt). Im Rig steckt das in derselben Expression wie das
+Nachfedern (§4b). Liegen Mund, Bart und Schnurrbart in verschiedenen
+Kompositionen, gleicht das Rig den Zeitversatz der Ebenen aus.
+
+Geprüft in einer Simulation (25 fps, nicht in AE): Bei „Aa“ wird der Bart
+≈ 7 % länger und der Schnurrbart hebt sich 2,4 px, bei M drückt er 0,8 px
+nach unten, bei W-Oo wird er 2 % schmaler; in Pausen steht alles still.
+Kurze M-Schlüsse (2 Frames) werden durch das Glätten weicher; wer sie hart
+will, stellt „Mund Glaetten Frames“ auf 0. Das Mundbild selbst wechselt
+immer hart, geglättet wird nur, was Bart und Schnurrbart tun.
+
+Für HTML oder andere Werkzeuge, die keine Ch-Viseme haben: dieselben Werte
+je Mundform A–H/X liefert `scripts/mundformen.py` (`html-hyperframes.md`).
 
 ## 5. Feder-Folger (Ebberts) [Q]
 

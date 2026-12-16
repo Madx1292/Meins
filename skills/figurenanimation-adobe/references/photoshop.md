@@ -158,6 +158,40 @@ kopiert den Stil.
 - KI für Ausdrucksvarianten: Stil über 14 Formen nicht verlässlich gleich →
   Viseme von Hand zeichnen, KI höchstens für Füllungen/Ideen.
 
+**Mund im Bart ohne Doppelbart** [Empf.] – Bei einer Figur mit Vollbart
+liegt der Mund *im* Bart. Der häufigste Fehler: Jede Mundform bringt eine
+eigene Hintergrundfläche mit (ein Stück Bart, Hautfarbe oder Grau), die den
+gemalten Mund der Grundfigur verdecken soll. Diese Fläche passt nie ganz zur
+Haarstruktur darunter, hat eine harte Kante und verschiebt sich, sobald die
+Figur sich verformt: Es sieht aus wie ein zweiter Bart oder ein Flicken.
+
+- **Grundfigur ohne Mund malen:** Gesicht und Bart in der Grundebene
+  ohne Lücke durchzeichnen, *auch dort, wo der Mund später sitzt*. Kein
+  Mund in der Grundebene, also muss auch keiner verdeckt werden. Nur den
+  Teil des Barts, der als Kiefer mitgeht (Kinnbart), nicht doppelt malen:
+  Darunter liegt in der Grundebene nur die Kofferfläche. Sonst erscheint die
+  alte Bartkante, sobald der Kinnbart kürzer wird (doppelte Kontur).
+- **Mundformen nur als Mund:** jede Form enthält nur Lippen, Mundhöhle,
+  Zähne, Zunge. Kein Hintergrund, kein Bartstück, transparente Umgebung.
+  Weiche Kanten nur an der Lippe selbst.
+- **Schnurrbart als eigene Ebene darüber:** Er deckt die Oberkante jeder
+  Mundform ab. So darf die Mundform oben unsauber enden, und der Schnurrbart
+  kann sich beim Sprechen heben (`gesicht-und-sprechen.md`).
+- **Bart als Kiefer:** Der Kinnbart unter dem Mund ist eine eigene Ebene mit
+  Ankerpunkt oben am Mund, damit er beim Öffnen länger werden kann. Seine
+  Oberkante läuft ein Stück unter die Mundformen (Überlappung), damit beim
+  Dehnen keine Lücke aufgeht.
+- **Prüfen:** Grundfigur mit jeder Mundform bei 200–400 % ansehen. Keine
+  Kante, keine Farbstufe, kein Fleck rund um den Mund; der Bart läuft
+  ungebrochen bis an die Lippe. Dann eine verformte Pose (gestaucht,
+  geneigt) ansehen: Bleibt alles deckungsgleich?
+- **Wenn ein Abdeckflicken nicht vermeidbar ist** (fremde Vorlage): Flicken
+  mit Kopierstempel aus echtem Bart malen, Kante weich und unregelmäßig, in
+  derselben Unterkomposition wie der Mund, damit er jede Verformung mitmacht.
+
+Ordnung der Ebenen von unten nach oben: Körper mit Wangenbart (ohne Mund, ohne Kinnbart) →
+Kinnbart (Kiefer) → Mundformen → Schnurrbart → Augen, Brauen.
+
 ## 6. Posen für Stauchen/Strecken
 
 - **Formgitter (Puppet Warp):** Bearbeiten > Formgitter, auf einem Smart

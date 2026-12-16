@@ -218,17 +218,18 @@ Die Menü-ID ändert sich je Version (5014 … 5028, 2057): nie fest eintragen.
 
 | Skript | Programm | Was es tut |
 |---|---|---|
-| `edy_rig.jsx` | AE | Steuer-Null mit Reglern und sechs Kanal-Reglern mit dem **Gesten-Kern** (liest Gesten-Marker wie `kippen r`, `denken`, `betonen`); Ankerpunkt des Körpers an die Unterkante; Skalierung (Stauchen mit Volumenerhalt, Nähe), Drehung und Position lesen die Kanäle; Brauen-Position aus „Kanal Brauen“ (führt den Körper), Bart hängt dem Ansatz in der Szene nach (Punkt-Steuerung „Bart Schwung“, misst über die Unterkompositionen hinweg mit `toComp`); stellt beim Umstieg vom alten Rig „Vorbereitung %“ von 50 auf 30 und „Bart Zug Grad pro px“ von 0,05 auf 0,2; schreibt ein Log |
+| `edy_rig.jsx` | AE | Steuer-Null mit Reglern und sechs Kanal-Reglern mit dem **Gesten-Kern** (liest Gesten-Marker wie `kippen r`, `denken`, `betonen`); Ankerpunkt des Körpers an die Unterkante; Skalierung (Stauchen mit Volumenerhalt, Nähe), Drehung und Position lesen die Kanäle; Brauen-Position aus „Kanal Brauen“ (führt den Körper), Bart hängt dem Ansatz in der Szene nach (Punkt-Steuerung „Bart Schwung“, misst über die Unterkompositionen hinweg mit `toComp`); Kiefer: Mund-Ebene mit Zeitverzerrung bekommt „Mund Werte“ (Kiefer, Schnurrbart hoch, breit je Visem), der Bart wird bei offenen Vokalen länger, die Ebene „Schnurrbart“ hebt sich und drückt bei M/B/P; stellt beim Umstieg vom alten Rig „Vorbereitung %“ von 50 auf 30 und „Bart Zug Grad pro px“ von 0,05 auf 0,2; schreibt ein Log |
 | `regie_marker.jsx` | AE | `MODUS = "einlesen"`: liest `regie.txt` (Zeilen `Zeit Kommentar \| Dauer`, Zeit als Sekunden, m:ss.xx, mm:ss:ff oder h:mm:ss:ff) und setzt Kompositionsmarker; warnt bei Zeiten nach dem Kompositionsende. `MODUS = "ausgeben"`: schreibt die vorhandenen Marker als Liste `regie_aus_ae.txt` |
 | `mund_komposition.jsx` | AE | ordnet in der geöffneten Mund-Komposition die Visem-Ebenen im Character-Animator-Raster an (1 s je Visem, umstellbar auf Frames) |
+| `mundformen.py` | Python 3 (ohne Zusatzpakete) | macht aus Wortzeiten (TSV `Start Ende Wort` oder JSON, etwa aus einem lokalen Transkript) eine Liste von Mundformen A–H/X mit Kiefer- und Schnurrbartwerten; Deutsch oder Englisch, Mund 1 Frame vor dem Ton, Mindesthaltezeit 2 Frames, Ruhe-Mund nach Pausen. Ausgabe JSON für HTML/HyperFrames oder TSV. Ersatz, wenn Rhubarb Lip Sync nicht verfügbar ist (`html-hyperframes.md`) |
 | `ps_ebenen_pruefen.jsx` | PS | listet den Ebenenbaum und meldet fehlende/falsch geschriebene Character-Animator-Namen, „+“-Fehler, ausgeblendete Ebenen, Smart Objects in Rig-Teilen |
 
-Alle vier sind gegen die dokumentierte API geschrieben und so weit geprüft,
+Die vier `.jsx`-Skripte sind gegen die dokumentierte API geschrieben und so weit geprüft,
 wie es ohne Adobe-Programme geht: Syntax als ES3, Probelauf gegen ein
 nachgebautes AE-/PS-Objektmodell, die erzeugten Expressions mit Zahlen
 durchgerechnet (Haltungen bleiben, Akzente kehren zur Haltung zurück, Fläche
 konstant, keine Sprünge bei dicht liegenden Gesten, Umlaute in Markern).
-**In echtem AE/PS sind sie noch nicht gelaufen:** Beim ersten Einsatz an
+Kiefer und Schnurrbart sind mit einer Visem-Folge durchgerechnet (Bart länger bei „Aa“, Schnurrbart drückt bei M, in Pausen Ruhe). `mundformen.py` lief hier mit echten Wortzeiten eines 46-s-Videos (259 Formen, kürzeste 2 Frames). **In echtem AE/PS sind die `.jsx`-Skripte noch nicht gelaufen:** Beim ersten Einsatz an
 einer Kopie testen, das Log lesen und das Ergebnis in der Vorschau ansehen.
 
 **Gesten-Kern an zwei Stellen:** `edy_rig.jsx` enthält den Kern als

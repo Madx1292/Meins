@@ -205,6 +205,11 @@ was in AE die Gesten-Marker sind: Haltungen nach Bedeutung, nicht nach Takt.
 | Gesicht rutscht über den Koffer | Gesicht nicht in der verformten Unterkomp | Gesicht in „Edy Körper“ legen (`ae-verformung-und-rig.md` §1) |
 | Mund zu spät | Tonsynchron statt vorlaufend | Mund-Ebene 1–2 f nach vorn |
 | Mund flackert | zu viele Viseme | in Ch ausdünnen, 1-Frame-Keys löschen |
+| Mund geht nur auf und zu wie ein Loch | eine Mundform wird nur skaliert; Bart und Schnurrbart stehen still | echte Mundformen je Laut (Ch-Viseme oder `scripts/mundformen.py`), Bart als Kiefer, Schnurrbart hebt sich (`gesicht-und-sprechen.md`, `expressions.md` §4d) |
+| Mund steht in Pausen halb offen | keine Ruheform nach dem Satz, letzte Form bleibt stehen | nach jeder Pause ab ¼ s Ruhe-Mund (geschlossen, entspannt); M/B/P mindestens 2 Frames zu |
+| Doppelbart, Fleck oder harte Kante um den Mund | Mundformen bringen einen Abdeckflicken mit, der nicht zur Haarstruktur passt | Grundfigur ohne Mund durchmalen, Mundformen nur als Mund, Schnurrbart darüber (`photoshop.md` §5) |
+| Figur starrt, wirkt wie ein Bild | Augen stehen still, Blick immer geradeaus | Blick wandert zu Tafeln und Grafiken und zurück, kleine Blicksprünge beim Nachdenken (`gesicht-und-sprechen.md`) |
+| Gesicht wirkt die ganze Zeit gleich (etwa dauernd besorgt) | eine Brauen-Grundstellung für alles | freundliche Grundstellung; Brauen wechseln mit jedem Gedanken (`gesicht-und-sprechen.md`) |
 | Kanten weich/pixelig beim Stauchen | Grafik zu klein | Grafik in 2× Ausgabegröße anlegen |
 | Bart springt | Ankerpunkt falsch, Expression-Fehler | Ankerpunkt an den Ansatz, Log/Fehlermeldung lesen |
 | Koffer kippt um die Mitte | Ankerpunkt mittig | Ankerpunkt an die Unterkante |
