@@ -16,7 +16,8 @@
     4. Skalierung, Drehung, Position der Koerper-Ebene lesen die Kanaele
        (mit Volumenerhalt beim Stauchen). Eigene Keys bleiben wirksam.
     5. Bart: Ebene "Bart"/"Beard" in der Koerper-Unterkomposition bekommt
-       Ankerpunkt oben Mitte und schleppt der Koerperbewegung nach.
+       Ankerpunkt oben Mitte; Drehung und Skalierung haengen dem Ansatz in
+       der Szene nach (Neigen, Wege, Stauchen, Huepfen).
     6. Brauen: Ebenen mit "Braue"/"Brow" im Namen heben und senken sich mit
        dem Kanal Brauen; links und rechts ungleich und 1 Frame versetzt.
     7. Schreibt ein Protokoll "edy_rig_log.txt" neben dieses Skript.
@@ -56,7 +57,8 @@
         ["Ton unten", 4],
         ["Ton oben", 14],
         ["Bart Nachlauf Frames", 3],
-        ["Bart Zug Grad pro px", 0.05],
+        ["Bart Zug Grad pro px", 0.2],  // Drehung je px, die der Ansatz in d Frames wandert
+        ["Bart Dehnen % pro px", 0.15], // Laengenfedern je px senkrechter Weg des Ansatzes
         ["Brauen Vorlauf Frames", 2],
         ["Brauen px", 6]
     ];
@@ -321,17 +323,19 @@
         return true;
     }
     // Ebenen in verschachtelten Kompositionen suchen (Tiefe max. 4)
-    function sucheEbenen(c, muster, tiefe, versatz, aus) {
+    // kette = Unterkompositions-Ebenen von der Koerper-Komposition bis zur Fundstelle
+    function sucheEbenen(c, muster, tiefe, versatz, aus, kette) {
         if (tiefe > 4) { return aus; }
+        if (!kette) { kette = []; }
         var i, l;
         for (i = 1; i <= c.numLayers; i++) {
             l = c.layer(i);
-            if (muster.test(l.name)) { aus.push({ ebene: l, komp: c, versatz: versatz }); }
+            if (muster.test(l.name)) { aus.push({ ebene: l, komp: c, versatz: versatz, kette: kette }); }
         }
         for (i = 1; i <= c.numLayers; i++) {
             l = c.layer(i);
             if (l.source && (l.source instanceof CompItem)) {
-                sucheEbenen(l.source, muster, tiefe + 1, versatz + l.startTime, aus);
+                sucheEbenen(l.source, muster, tiefe + 1, versatz + l.startTime, aus, kette.concat([{ komp: c.name, ebene: l.name }]));
             }
         }
         return aus;
@@ -376,6 +380,11 @@
         // im Gesten-Kern ist 30 der Startwert.
         var altA = findeEffekt(ctrl.property("ADBE Effect Parade"), "Akzent A %");
         var vb = findeEffekt(ctrl.property("ADBE Effect Parade"), "Vorbereitung %");
+        var bz = findeEffekt(ctrl.property("ADBE Effect Parade"), "Bart Zug Grad pro px");
+        if (altA && bz && bz.property(1).numKeys === 0 && bz.property(1).value === 0.05) {
+            bz.property(1).setValue(0.2);
+            log("OK: \"Bart Zug Grad pro px\" vom alten Rig (0.05) auf 0.2 gesetzt (der Bart folgt jetzt seinem Ansatz in der Szene).");
+        }
         if (altA && vb && vb.property(1).numKeys === 0 && vb.property(1).value === 50) {
             vb.property(1).setValue(30);
             log("OK: \"Vorbereitung %\" vom alten Rig (50) auf 30 gesetzt. Alte Regler (Akzent A %, Akzent a %, Akzent Frequenz, Akzent Abklingen, Vorlauf Frames, Neigung ...) werden nicht mehr gelesen und koennen geloescht werden.");
@@ -439,21 +448,63 @@
                 var fund = baerte[0], bart = fund.ebene;
                 var br = bart.sourceRectAtTime(0, false);
                 verschiebeAnker(bart, [br.left + br.width / 2, br.top], bart.name);
-                var bartExpr = [
-                    "// Bart schleppt der Koerperbewegung in der Szene nach",
+                // Ansatz des Barts in Szenen-Pixeln, durch alle Unterkompositionen
+                var kettenZeilen = [];
+                for (var kk = fund.kette.length - 1; kk >= 0; kk--) {
+                    kettenZeilen.push("  p = comp(\"" + esc(fund.kette[kk].komp) + "\").layer(\"" + esc(fund.kette[kk].ebene) + "\").toComp(p);");
+                    if (!kompNameEindeutig(fund.kette[kk].komp)) { log("WARNUNG: Komposition \"" + fund.kette[kk].komp + "\" kommt mehrfach vor; der Bart liest evtl. die falsche."); }
+                }
+                var schwungExpr = [
+                    "// Bart Schwung: wohin der Bart hinter seinem Ansatz zurueckhaengt.",
+                    "// [0] = Grad Drehung, [1] = % Laenge; Drehung und Skalierung des Barts lesen das.",
+                    "// Der Ansatz (Ankerpunkt) wird in der Szene gemessen: Neigen, Wege, Stauchen, Huepfen.",
                     "var szene = comp(\"" + esc(comp.name) + "\");",
                     "var koerper = szene.layer(\"" + esc(body.name) + "\");",
                     "var c = szene.layer(\"" + S + "\");",
-                    "var d = framesToTime(c.effect(\"Bart Nachlauf Frames\")(1).value);",
-                    "var zugK = c.effect(\"Bart Zug Grad pro px\")(1).value;",
-                    "var T = time + " + zahl(fund.versatz) + ";   // Zeit der Szene",
-                    "var rt = koerper.transform.rotation;",
-                    "var p = koerper.transform.position;",
-                    "var nach = rt.valueAtTime(T - d) - rt.valueAtTime(T);",
-                    "var zug = (p.valueAtTime(T)[0] - p.valueAtTime(T - d)[0]) * zugK;",
-                    "value + nach + zug;"
-                ].join("\n");
-                setzeExpression(bart.property("ADBE Transform Group").property("ADBE Rotate Z"), bartExpr, fund.komp.name + " > " + bart.name + " > Drehung");
+                    "function r(n) { return c.effect(n)(1).value; }",
+                    "var m = Math.max(1, Math.round(1.25 * r(\"Bart Nachlauf Frames\")));",
+                    "var fd = thisComp.frameDuration;",
+                    "var V = " + zahl(fund.versatz) + ";   // Szenenzeit = time + V",
+                    "function ansatz(t) {",
+                    "  var p = transform.position.valueAtTime(t - V);",
+                    "  if (hasParent) { p = parent.toComp(p, t - V); }"
+                ].concat(kettenZeilen).concat([
+                    "  return koerper.toComp(p, t);",
+                    "}",
+                    "function weich(x, g) { return x / Math.sqrt(1 + (x / g) * (x / g)); }",
+                    "var T = time + V;",
+                    "var jetzt = ansatz(T);",
+                    "// gewichteter Rueckblick: die Spitze zielt dorthin, wo der Ansatz vor etwa",
+                    "// \"Bart Nachlauf Frames\" war; der kleine negative Teil danach laesst sie",
+                    "// nach einem Halt einmal ueberschwingen",
+                    "var sx = 0, sy = 0, sg = 0;",
+                    "for (var i = 1; i <= 4 * m; i++) {",
+                    "  var g = (i <= 2 * m) ? Math.sin(Math.PI * i / (2 * m)) : -0.1 * Math.sin(Math.PI * (i - 2 * m) / (2 * m));",
+                    "  var q = ansatz(T - i * fd);",
+                    "  sx += g * q[0]; sy += g * q[1]; sg += g;",
+                    "}",
+                    "var nx = sx / sg - jetzt[0];   // < 0: Ansatz bewegt sich nach rechts",
+                    "var ny = sy / sg - jetzt[1];   // < 0: Ansatz bewegt sich nach unten",
+                    "// nach rechts -> Spitze bleibt links -> Drehung im Uhrzeigersinn;",
+                    "// nach unten -> Spitze kommt spaeter nach -> Bart kurz kuerzer",
+                    "[weich(-nx * r(\"Bart Zug Grad pro px\"), 15), weich(ny * r(\"Bart Dehnen % pro px\"), 8)];"
+                ]).join("\n");
+                var bfx = bart.property("ADBE Effect Parade");
+                if (!findeEffekt(bfx, "Bart Schwung")) {
+                    var pc = bfx.addProperty("ADBE Point Control");   // macht fruehere Verweise ungueltig
+                    pc.name = "Bart Schwung";
+                    log("OK: Punkt-Steuerung \"Bart Schwung\" auf " + bart.name + " angelegt.");
+                }
+                setzeExpression(findeEffekt(bart.property("ADBE Effect Parade"), "Bart Schwung").property(1), schwungExpr, fund.komp.name + " > " + bart.name + " > Bart Schwung");
+                var btg = bart.property("ADBE Transform Group");
+                setzeExpression(btg.property("ADBE Rotate Z"), "value + effect(\"Bart Schwung\")(1).value[0];", fund.komp.name + " > " + bart.name + " > Drehung");
+                setzeExpression(btg.property("ADBE Scale"), [
+                    "// Bart federt in der Laenge (Flaeche bleibt)",
+                    "var k = 1 + effect(\"Bart Schwung\")(1).value[1] / 100;",
+                    "var e = [value[0] / k, value[1] * k];",
+                    "if (value.length > 2) { e.push(value[2]); }",
+                    "e;"
+                ].join("\n"), fund.komp.name + " > " + bart.name + " > Skalierung");
                 log("HINWEIS: Bart-Ankerpunkt sitzt oben Mitte. Haengt der Bart woanders an, mit Y nachsetzen.");
             } else {
                 log("HINWEIS: Keine Ebene \"Bart\"/\"Beard\" in der Koerper-Unterkomposition gefunden.");

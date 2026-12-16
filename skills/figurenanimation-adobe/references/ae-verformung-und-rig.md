@@ -45,9 +45,12 @@ Körper zu Gelee wird. Stand: After Effects 2027 (27.0, Nov. 2026), Duik
 | **C** Duik-Knochen auf Pins, Gesicht an Knochen | wie B, plus Link Art, Connector, Kleaner | Einrichtung aufwendiger | große Rigs, viele Szenen |
 
 **Für Edy: Mischform.** A für Körper und aufgedrucktes Gesicht (Augen, Brauen,
-Mund). Alles, was **über den Umriss hinausragt** (Bart, falls er unten
-übersteht; Griff), liegt **außerhalb** der gepuppeten Unterkomposition oder
-innerhalb der Netz-Erweiterung, damit der Umriss stabil bleibt. Bart und
+Mund). Der Bart ist eine **eigene Ebene in** „Edy Körper“ (über dem Koffer):
+So macht er Stauchen und Neigen mit und schwingt per Expression nach; dort
+sucht ihn auch `edy_rig.jsx`. **Nur beim Puppet-Werkzeug** (Stufe 3 in §8)
+gilt: Was über den Umriss hinausragt (Bart, falls er unten übersteht; Griff),
+liegt außerhalb der gepuppeten Unterkomposition oder innerhalb der
+Netz-Erweiterung, damit der Umriss stabil bleibt. Bart und
 Brauen bekommen ihre Überlappung per Expression (`expressions.md` 4a/4b)
 oder Duik-FK.
 
@@ -212,8 +215,8 @@ Duik**. Kauf nur, wenn ein konkretes Problem es verlangt; vorher fragen.
 1. PSD als **Komposition – Ebenengrößen beibehalten** importieren (Details
    `photoshop.md`). Grafik in ≥ 2× Ausgabegröße.
 2. Körper + aufgedrucktes Gesicht (Augen, Brauen, Mund-Unterkomposition)
-   in **eine** Unterkomposition „Edy Körper“. Bart und Überstehendes in
-   eine eigene Ebene, über dem Körper.
+   in **eine** Unterkomposition „Edy Körper“. Der Bart liegt dort als
+   eigene Ebene über dem Koffer (Ankerpunkt am Ansatz).
 3. In der Szene: Ankerpunkt von „Edy Körper“ an die **Unterkante Mitte**
    (Boden). Skript `scripts/edy_rig.jsx` erledigt das samt Steuer-Ebene und
    Expressions.

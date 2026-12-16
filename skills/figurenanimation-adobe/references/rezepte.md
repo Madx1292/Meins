@@ -127,9 +127,12 @@ Bildrate von Ch-Szene und AE-Komposition muss gleich sein.
 
 Drei Wege, vom einfachsten zum aufwendigsten:
 
-1. **Expression** (setzt `edy_rig.jsx` automatisch): Bart-Drehung = Drehung
-   des Körpers von vor 3 Frames, dazu ein Zug aus der seitlichen Bewegung.
-   Ankerpunkt oben, wo der Bart ansetzt. (`expressions.md` §4)
+1. **Expression** (setzt `edy_rig.jsx` automatisch): Sie misst, wohin der
+   Bartansatz in der Szene wandert, und lässt die Spitze hinterherhängen,
+   schwingt einmal klein nach; bei Auf und Ab federt die Länge. Ankerpunkt
+   oben, wo der Bart ansetzt. Nicht „Drehung des Körpers von vor 3 Frames“
+   nehmen: Bei einem hängenden Bart läuft die Spitze damit voraus.
+   (`expressions.md` §4)
 2. **Feder-Folger** (Ebberts) für weiches Nachfedern mit Überschwingen.
    (`expressions.md` §5)
 3. **Duik Ángela:** Bart in 2–3 Glieder schneiden, FK-Kette mit Überlappung

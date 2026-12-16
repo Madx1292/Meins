@@ -90,7 +90,7 @@ Edy Szene (25 fps)
 ├─ Sprecher-Ton
 ├─ Edy Körper           Unterkomposition; Ankerpunkt unten Mitte;
 │                       Skalierung/Drehung per Expression
-│   ├─ Bart             Ankerpunkt am Ansatz; Nachschwingen per Expression
+│   ├─ Bart             Ankerpunkt am Ansatz; hängt dem Ansatz in der Szene nach
 │   ├─ Brauen L / R     Position aus „Kanal Brauen“, 2 f vor dem Körper,
 │   │                   rechte Braue 1 f später und kleiner
 │   ├─ Augen            Blinzeln per Marker oder Ebenen-Tausch
@@ -161,7 +161,12 @@ Regler auf „Steuerung“ (von `edy_rig.jsx` angelegt):
 | Brauen Vorlauf Frames | 2 | 1 … 3 | Brauen führen den Körper |
 | Brauen px | 6 | 3 … 10 | Weg der Brauen bei Wert 1 |
 | Bart Nachlauf Frames | 3 | 2 … 5 | wie lange der Bart hinterherhängt |
-| Bart Zug Grad pro px | 0,05 | 0 … 0,1 | Mitschleifen bei seitlicher Bewegung |
+| Bart Zug Grad pro px | 0,2 | 0,05 … 0,4 | wie stark der Bart bei seitlicher Bewegung des Ansatzes zurückbleibt |
+| Bart Dehnen % pro px | 0,15 | 0 … 0,3 | wie stark der Bart bei Auf und Ab kurz länger oder kürzer wird (Fläche bleibt) |
+
+Beide Bart-Werte hängen von Edys Größe im Bild ab (Pixel): Ist er groß
+im Bild, kleiner stellen. Beim Umstieg vom alten Rig stellt `edy_rig.jsx`
+den alten Wert 0,05 auf 0,2, weil die neue Messung anders rechnet.
 
 Dazu die sechs Kanal-Regler (Kanal Neigung, Hoehe, Naehe, X, Y, Brauen): Sie
 rechnen die Gesten aus und werden **nicht** von Hand gestellt.

@@ -310,33 +310,83 @@ auf die jeweils darüberliegende: Ketten von Verweisen bremsen das Rendern.
 Um **alle** Eigenschaften einer Unterkomposition zu verzögern: Zeitverzerrung
 mit `time - d`. (motionscript.com/mastering-expressions/follow-the-leader.html)
 
-**4a · Bart hängt dem Körper nach** [A] – Bart-Ankerpunkt oben am
-Ansatz. Liegt der Bart **in derselben Komposition** wie der Körper und ist
-ihm übergeordnet:
-```js
-// Drehung des Barts
-var src = thisComp.layer("Körper").transform.rotation;
-var d = framesToTime(3);                 // 2–4 Frames; leichter Bart = weniger
-value + (src.valueAtTime(time - d) - src.value);
-```
-Damit dreht der Bart in der Welt so, wie der Körper vor `d` Frames stand:
-Er schleppt nach und schwingt aus, wenn der Körper stoppt.
+**Achtung, Richtung:** Die naheliegende Formel „Bart dreht wie der Körper vor
+`d` Frames“ (`rot.valueAtTime(time - d) - rot.value`) stimmt nur für Teile,
+die **vom Drehpunkt weg** nach außen zeigen (Antenne, Feder am Hut). Ein Bart
+**hängt nach unten zum Drehpunkt** (Ankerpunkt des Koffers am Boden): Mit
+dieser Formel läuft seine Spitze der Bewegung **voraus**. Richtig ist, den
+**Weg des Ansatzes** zu messen: Wandert der Ansatz nach rechts, bleibt die
+Spitze links zurück (Drehung im Uhrzeigersinn); geht er nach unten, kommt
+die Spitze später nach (Bart kurz kürzer).
 
-**4b · Bart in der Körper-Unterkomposition** [A] – der häufigere Fall bei
-Edy, weil das Gesicht mit dem Körper verformt werden soll. Die Bewegung des
-Körpers passiert dann **außen** (Hauptkomposition), der Bart sitzt **innen**:
+**4a · Bart in derselben Komposition wie der Körper** [A] – Bart-Ankerpunkt
+am Ansatz, Bart dem Körper übergeordnet (Parent):
 ```js
-// Drehung des Barts innerhalb der Unterkomposition "Edy Körper"
-var aussen = comp("Edy Szene").layer("Edy Körper");   // Namen anpassen
-var d = framesToTime(3);
-var r = aussen.transform.rotation;
-var px = aussen.transform.position;
-var dreh = r.valueAtTime(time - d) - r.value;          // Drehung nachschleppen
-var zug = (px.valueAtTime(time - d)[0] - px.value[0]) * 0.05; // seitlicher Zug: 0,05 °/px
-value + dreh - zug;
+// Drehung des Barts: Spitze hängt hinter dem Ansatz her
+var d = framesToTime(3);                       // 2–4 Frames; schwerer Bart = mehr
+function ansatz(t) {
+  var p = transform.position.valueAtTime(t);
+  return hasParent ? parent.toComp(p, t) : p;  // Ansatz in Kompositions-Pixeln
+}
+var dx = ansatz(time)[0] - ansatz(time - d)[0];  // + = Ansatz wandert nach rechts
+value + clamp(dx * 0.2, -15, 15);              // 0,2 Grad je Pixel Weg
 ```
-Vorzeichen von `zug` beim ersten Test prüfen: Bewegt sich der Körper nach
-rechts, muss die Bartspitze nach links hängen.
+
+**4b · Bart in der Körper-Unterkomposition** [A] – der Fall bei Edy, weil das
+Gesicht mit dem Körper verformt wird: Bewegt wird **außen** (Szene), der Bart
+sitzt **innen**. `scripts/edy_rig.jsx` richtet das so ein: Auf dem Bart liegt
+eine **Punkt-Steuerung „Bart Schwung“**, die den Ansatz in der Szene misst
+und einmal pro Frame ausrechnet, wie weit der Bart nachhängt ([0] Grad,
+[1] % Länge). Drehung und Skalierung des Barts lesen das nur ab.
+```js
+// Bart Schwung > Punkt (auf der Bart-Ebene)
+var szene = comp("Edy Szene");                 // Namen anpassen
+var koerper = szene.layer("Edy Körper");
+var c = szene.layer("Steuerung");
+function r(n) { return c.effect(n)(1).value; }
+var m = Math.max(1, Math.round(1.25 * r("Bart Nachlauf Frames")));
+var fd = thisComp.frameDuration;
+var V = 0;   // Szenenzeit = time + V (Startzeiten der Unterkompositionen addieren)
+function ansatz(t) {                           // Bartansatz in Szenen-Pixeln
+  var p = transform.position.valueAtTime(t - V);
+  if (hasParent) { p = parent.toComp(p, t - V); }
+  // liegt der Bart noch eine Ebene tiefer (z. B. in "Head"), hier eine Zeile je Stufe:
+  // p = comp("Edy Körper").layer("Head").toComp(p);
+  return koerper.toComp(p, t);
+}
+function weich(x, g) { return x / Math.sqrt(1 + (x / g) * (x / g)); }
+var T = time + V;
+var jetzt = ansatz(T);
+// gewichteter Rückblick: Ziel ist, wo der Ansatz vor etwa "Bart Nachlauf
+// Frames" war; der kleine negative Teil lässt nach dem Halt einmal überschwingen
+var sx = 0, sy = 0, sg = 0;
+for (var i = 1; i <= 4 * m; i++) {
+  var g = (i <= 2 * m) ? Math.sin(Math.PI * i / (2 * m))
+                       : -0.1 * Math.sin(Math.PI * (i - 2 * m) / (2 * m));
+  var q = ansatz(T - i * fd);
+  sx += g * q[0]; sy += g * q[1]; sg += g;
+}
+var nx = sx / sg - jetzt[0];
+var ny = sy / sg - jetzt[1];
+[weich(-nx * r("Bart Zug Grad pro px"), 15), weich(ny * r("Bart Dehnen % pro px"), 8)];
+```
+```js
+// Bart > Drehung
+value + effect("Bart Schwung")(1).value[0];
+```
+```js
+// Bart > Skalierung: Länge federt, Fläche bleibt
+var k = 1 + effect("Bart Schwung")(1).value[1] / 100;
+var e = [value[0] / k, value[1] * k];
+if (value.length > 2) { e.push(value[2]); }
+e;
+```
+Geprüft in einer Simulation (25 fps, nicht in AE): Beim Kippen hängt der Bart
+nach (Vorzeichen stimmt), schwingt nach dem Halt einmal klein über und ist
+nach etwa 0,5 s ruhig; Verzögerung ≈ „Bart Nachlauf Frames“. Die Stärke hängt
+davon ab, wie groß Edy im Bild ist (Pixel): Ist er groß, „Bart Zug Grad pro
+px“ und „Bart Dehnen % pro px“ verkleinern. Weich begrenzt auf ±15° und ±8 %.
+`toComp(punkt, t)` rechnet mit den Expressions des Körpers zur Zeit `t`.
 
 **4c · Brauen führen** [A] – Statt die Brauen vorzuziehen, den Körper
 verzögern: Die Animatorin keyt einen **Taktgeber**-Null (Neigung, Höhe,
