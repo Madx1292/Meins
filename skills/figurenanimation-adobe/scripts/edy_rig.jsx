@@ -20,7 +20,13 @@
        der Szene nach (Neigen, Wege, Stauchen, Huepfen).
     6. Brauen: Ebenen mit "Braue"/"Brow" im Namen heben und senken sich mit
        dem Kanal Brauen; links und rechts ungleich und 1 Frame versetzt.
-    7. Schreibt ein Protokoll "edy_rig_log.txt" neben dieses Skript.
+    7. Kiefer: Liegt in der Koerper-Unterkomposition eine Mund-Ebene ("Mund"/
+       "Mouth", Unterkomposition mit Zeitverzerrung aus "Copy Visemes for After
+       Effects"), bekommt sie die 3D-Punkt-Steuerung "Mund Werte" [Kiefer,
+       Schnurrbart hoch, Schnurrbart breit] je Visem. Der Bart wird bei offenen
+       Vokalen laenger (er ist der Kiefer), der Schnurrbart ("Schnurrbart"/
+       "Mustache") hebt sich, drueckt bei M/B/P nach unten und wird bei U/O schmal.
+    8. Schreibt ein Protokoll "edy_rig_log.txt" neben dieses Skript.
 
   Aufruf: Szenen-Komposition oeffnen, die Koerper-Ebene (Unterkomposition mit
   aufgedrucktem Gesicht) auswaehlen, dann
@@ -60,7 +66,11 @@
         ["Bart Zug Grad pro px", 0.2],  // Drehung je px, die der Ansatz in d Frames wandert
         ["Bart Dehnen % pro px", 0.15], // Laengenfedern je px senkrechter Weg des Ansatzes
         ["Brauen Vorlauf Frames", 2],
-        ["Brauen px", 6]
+        ["Brauen px", 6],
+        ["Kiefer Dehnen %", 6],         // Bart wird bei weit offenem Mund so viel laenger
+        ["Schnurrbart px", 4],          // Schnurrbart hebt sich bei offenem Mund, drueckt bei M/B/P
+        ["Schnurrbart breit %", 5],     // Schnurrbart breiter bei E/I, schmaler bei U/O
+        ["Mund Glaetten Frames", 1]     // Kiefer gleitet ueber so viele Frames (Mundbild wechselt hart)
     ];
     // Kanal-Regler: Name, Kanal-Kennung, Vorlauf in Frames (Expression-Text).
     // Die Kanaele erreichen ihren Gipfel versetzt (Hoehe zuerst, Neigung 1 Frame,
@@ -498,13 +508,27 @@
                 setzeExpression(findeEffekt(bart.property("ADBE Effect Parade"), "Bart Schwung").property(1), schwungExpr, fund.komp.name + " > " + bart.name + " > Bart Schwung");
                 var btg = bart.property("ADBE Transform Group");
                 setzeExpression(btg.property("ADBE Rotate Z"), "value + effect(\"Bart Schwung\")(1).value[0];", fund.komp.name + " > " + bart.name + " > Drehung");
+                var mundZeilen = ["var kj = 1;"];
+                var muender = sucheEbenen(body.source, /^\+?\s*(mund|mouth)\b/i, 1, body.startTime, []);
+                if (muender.length > 0) {
+                    mundZeilen = [
+                        "// Kiefer: bei offenen Vokalen wird der Bart laenger (der Bart ist der Kiefer)",
+                        "var kj = 1;",
+                        "try {",
+                        "  var mw = comp(\"" + esc(muender[0].komp.name) + "\").layer(\"" + esc(muender[0].ebene.name) + "\").effect(\"Mund Werte\")(1);",
+                        "  var cs = comp(\"" + esc(comp.name) + "\").layer(\"" + S + "\");",
+                        "  kj = 1 + mw.valueAtTime(time + " + zahl(fund.versatz - muender[0].versatz) + ")[0] * cs.effect(\"Kiefer Dehnen %\")(1).value / 100;",
+                        "} catch (err) { kj = 1; }"
+                    ];
+                }
                 setzeExpression(btg.property("ADBE Scale"), [
                     "// Bart federt in der Laenge (Flaeche bleibt)",
-                    "var k = 1 + effect(\"Bart Schwung\")(1).value[1] / 100;",
-                    "var e = [value[0] / k, value[1] * k];",
+                    "var k = 1 + effect(\"Bart Schwung\")(1).value[1] / 100;"
+                ].concat(mundZeilen).concat([
+                    "var e = [value[0] / (k * kj), value[1] * k * kj];",
                     "if (value.length > 2) { e.push(value[2]); }",
                     "e;"
-                ].join("\n"), fund.komp.name + " > " + bart.name + " > Skalierung");
+                ]).join("\n"), fund.komp.name + " > " + bart.name + " > Skalierung");
                 log("HINWEIS: Bart-Ankerpunkt sitzt oben Mitte. Haengt der Bart woanders an, mit Y nachsetzen.");
             } else {
                 log("HINWEIS: Keine Ebene \"Bart\"/\"Beard\" in der Koerper-Unterkomposition gefunden.");
@@ -535,6 +559,78 @@
                     nb++;
                 }
                 if (nb === 0) { log("HINWEIS: Keine Brauen-Ebene (\"Braue\"/\"Brow\") gefunden; Brauen bleiben Handarbeit."); }
+            }
+
+            // 7) Kiefer und Schnurrbart aus den Visemen
+            var mf = sucheEbenen(body.source, /^\+?\s*(mund|mouth)\b/i, 1, body.startTime, []);
+            if (mf.length === 0) {
+                log("HINWEIS: Keine Mund-Ebene (\"Mund\"/\"Mouth\") gefunden; Bart und Schnurrbart gehen beim Sprechen nicht mit.");
+            } else {
+                var mund = mf[0].ebene;
+                if (!mund.timeRemapEnabled) {
+                    log("HINWEIS: " + mund.name + " hat keine Zeitverzerrung. Erst die Viseme aus Character Animator einfuegen (ch-nach-ae.md), dann Skript erneut ausfuehren.");
+                } else {
+                    var mfx = mund.property("ADBE Effect Parade");
+                    if (!findeEffekt(mfx, "Mund Werte")) {
+                        var p3 = mfx.addProperty("ADBE Point3D Control");   // macht fruehere Verweise ungueltig
+                        p3.name = "Mund Werte";
+                        log("OK: 3D-Punkt-Steuerung \"Mund Werte\" auf " + mund.name + " angelegt.");
+                    }
+                    var mwExpr = [
+                        "// Mund Werte je Visem: [Kiefer 0..1, Schnurrbart hoch -1..1, Schnurrbart breit -1..1]",
+                        "// Reihenfolge wie Copy Visemes: Neutral Aa D Ee F L M Oh R S Uh W-Oo",
+                        "var J = [0, 1, 0.2, 0.25, 0.1, 0.35, 0, 0.6, 0.3, 0.15, 0.45, 0.3];",
+                        "var H = [0, 0.6, 0.1, 0.2, -0.15, 0.25, -0.35, 0.25, 0.1, 0.1, 0.2, 0.05];",
+                        "var B = [0, 0.1, 0.25, 0.4, 0.1, 0.1, 0.05, -0.2, 0, 0.3, -0.25, -0.45];",
+                        "var fdM = source.frameDuration;",
+                        "function slot(t) {",
+                        "  var v = timeRemap.valueAtTime(t);",
+                        "  var s = Math.round(v >= 0.5 ? v : v / fdM);   // Sekunden oder Frames",
+                        "  return (s < 0 || s > 11) ? 0 : s;             // Smile/Surprised = Neutral",
+                        "}",
+                        "var n = 1;",
+                        "try { n = Math.round(comp(\"" + esc(comp.name) + "\").layer(\"" + S + "\").effect(\"Mund Glaetten Frames\")(1).value); } catch (err) { n = 1; }",
+                        "var fd = thisComp.frameDuration, sj = 0, sh = 0, sb = 0, sg = 0;",
+                        "for (var i = -n; i <= n; i++) {",
+                        "  var g = n + 1 - Math.abs(i);",
+                        "  var s = slot(time + i * fd);",
+                        "  sj += g * J[s]; sh += g * H[s]; sb += g * B[s]; sg += g;",
+                        "}",
+                        "[sj / sg, sh / sg, sb / sg];"
+                    ].join("\n");
+                    setzeExpression(findeEffekt(mund.property("ADBE Effect Parade"), "Mund Werte").property(1), mwExpr, mf[0].komp.name + " > " + mund.name + " > Mund Werte");
+                    var sbf = sucheEbenen(body.source, /(schnurrbart|mustache|moustache)/i, 1, body.startTime, []);
+                    if (sbf.length === 0) {
+                        log("HINWEIS: Keine Ebene \"Schnurrbart\"/\"Mustache\" gefunden. Tipp: Schnurrbart als eigene Ebene UEBER dem Mund, Ankerpunkt in der Mitte oben.");
+                    } else {
+                        var sb = sbf[0].ebene;
+                        var dt = zahl(sbf[0].versatz - mf[0].versatz);
+                        var mwRef = "comp(\"" + esc(mf[0].komp.name) + "\").layer(\"" + esc(mund.name) + "\").effect(\"Mund Werte\")(1).valueAtTime(time + " + dt + ")";
+                        var csRef = "comp(\"" + esc(comp.name) + "\").layer(\"" + S + "\")";
+                        var sbt = sb.property("ADBE Transform Group");
+                        if (sbt.property("ADBE Position").dimensionsSeparated) {
+                            log("HINWEIS: " + sb.name + ": Position mit getrennten Dimensionen, Schnurrbart nicht verbunden.");
+                        } else {
+                            setzeExpression(sbt.property("ADBE Position"), [
+                                "// Schnurrbart hebt sich bei offenem Mund, drueckt bei M/B/P nach unten",
+                                "var w = " + mwRef + ";",
+                                "var px = " + csRef + ".effect(\"Schnurrbart px\")(1).value;",
+                                "var e = [value[0], value[1] - w[1] * px];",
+                                "if (value.length > 2) { e.push(value[2]); }",
+                                "e;"
+                            ].join("\n"), sbf[0].komp.name + " > " + sb.name + " > Position");
+                        }
+                        setzeExpression(sbt.property("ADBE Scale"), [
+                            "// Schnurrbart breiter bei E/I, schmaler bei U/O",
+                            "var w = " + mwRef + ";",
+                            "var b = 1 + w[2] * " + csRef + ".effect(\"Schnurrbart breit %\")(1).value / 100;",
+                            "var e = [value[0] * b, value[1]];",
+                            "if (value.length > 2) { e.push(value[2]); }",
+                            "e;"
+                        ].join("\n"), sbf[0].komp.name + " > " + sb.name + " > Skalierung");
+                    }
+                    log("HINWEIS: Bart und Schnurrbart gehen jetzt mit dem Mund. Pruefen: Bei M/B/P schliesst sich alles, in Pausen steht der Kiefer still.");
+                }
             }
         }
 
