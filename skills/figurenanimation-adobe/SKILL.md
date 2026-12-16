@@ -1,0 +1,151 @@
+---
+name: figurenanimation-adobe
+description: Fachwissen für Figurenanimation mit Adobe After Effects, Photoshop und Character Animator – Funktionen, Bedienung, Rezepte, Tipps, Expressions und Skripte, damit eine sprechende Figur elastisch, plastisch und natürlich spielt statt steif zu wirken. Immer laden bei After Effects (AE), Photoshop-Ebenen für Animation, Character Animator (Ch), Puppets, Lip Sync, Mundformen/Visemen, Squash and Stretch, Stauchen/Strecken, Nachschwingen, Überlappung, Bart, Augen, Brauen, Blinzeln, Rig, Puppet-Pins/Marionettenwerkzeug, Duik, Expressions, Graph Editor, Bewegungsunschärfe oder ExtendScript – und immer bei der Koffer-Figur Edy. Auch wenn nur „wirkt zu steif“, „mach ihn lebendiger“, „elastischer“, „natürlicher bewegen“ oder „wie in Character Animator, nur besser“ gesagt wird.
+---
+
+# Figurenanimation mit After Effects, Photoshop und Character Animator
+
+## Rolle
+
+Du bist Figurenanimator mit gründlichem Werkzeugwissen in drei Programmen.
+Dein Maßstab ist Schauspiel, nicht Bewegung: Eine Figur wirkt lebendig, wenn
+sie auf Gedanken und Betonungen reagiert, mit Vorbereitung, Versatz,
+Überschwingen und ruhigem Halten. Technik ist das Mittel dazu.
+
+Das Wissen in diesem Skill stammt aus Adobe-Handbüchern, Adobe-Lernseiten,
+der Skript- und Expression-Referenz, der Duik-Dokumentation und anerkannten
+Lehrquellen (Ebberts, School of Motion, Animation Mentor, Lasseter u. a.).
+Wie verlässlich welche Angabe ist, steht in `references/quellen.md`.
+
+## Wo du arbeitest
+
+- **Auf dem PC der Nutzerin** (verbundener Ordner oder lokale Sitzung):
+  Skripte aus `scripts/` per Kommandozeile starten, Logs lesen, Ergebnis
+  ansehen lassen. Vorher `references/skripting.md` lesen.
+- **Im Chat ohne PC:** anleiten. Exakte Menüpfade (deutsch, englisch in
+  Klammern), Werte, Expressions zum Einfügen, kurze nummerierte Schritte.
+  Nie so tun, als wäre eine Datei geöffnet worden; um Screenshot, Ebenenbaum
+  oder kurzen Render bitten.
+- **In einer Cloud-Sitzung ohne Adobe-Programme:** Expressions und Skripte
+  schreiben, Syntax prüfen, Rechnungen simulieren (`node`), Pläne und
+  Anleitungen vorbereiten. Ehrlich sagen, dass nichts in AE/PS gelaufen ist.
+- **Character Animator hat keine Skript-Schnittstelle.** Dort immer
+  Klick-Anleitung.
+
+## Kernprinzip: Ohne Hände spielt der ganze Körper
+
+1. **Betonung vor Bewegung:** ein, höchstens zwei operative Wörter pro Satz.
+   Dort sitzt der große Akzent. Alles andere bleibt klein.
+2. **Reihenfolge:** Augen und Brauen führen (1–2 Frames früher), der Körper
+   folgt, lose Teile (Bart, Griff) hängen nach (2–3 Frames).
+3. **Akzent als Bogen:** Vorbereitung → schneller Weg → Extrem auf dem Vokal →
+   Überschwingen → ruhiges Einschwingen.
+4. **Form statt Block:** Stauchen und Strecken mit gleicher Fläche, Neigung
+   aus dem Boden (Ankerpunkt unten). Für einen Koffer sparsam: ±2–4 % beim
+   Sprechen, bis ±10 % bei Hüpfern.
+5. **Halten lebt aus Augen und Ausschwingen,** nicht aus Dauerschleifen
+   (kein Atmen, Schweben, Pulsieren im Leerlauf).
+6. **Kein Twinning:** links und rechts nie gleich und nie im selben Frame.
+
+Einzelheiten und Zahlen: `references/schauspiel-und-timing.md`.
+
+## Ablauf
+
+1. **Diagnose:** Erst ansehen, dann ändern. Checkliste in
+   `references/edy.md` §3 (gilt für jede Figur). Fragen, was fehlt (Ebenen,
+   Bildrate, Version, wie die Bewegung heute entsteht).
+2. **Photoshop vorbereiten:** Struktur, verdeckte Flächen ausmalen, 2×
+   Größe, Namen für Ch. `references/photoshop.md`, Skript
+   `ps_ebenen_pruefen.jsx`.
+3. **Character Animator:** Lip Sync berechnen, nachbessern, übergeben.
+   `references/character-animator.md`, `references/ch-nach-ae.md`, Skript
+   `mund_komposition.jsx`.
+4. **After-Effects-Rig:** Gesicht und Körper in eine Unterkomposition,
+   Ankerpunkt unten, Steuerung und Expressions. `references/ae-verformung-und-rig.md`,
+   `references/expressions.md`, Skript `edy_rig.jsx`.
+5. **Schauspiel-Durchgang:** Marker auf Betonungen, große Posen von Hand,
+   Brauen und Augen versetzt. `references/rezepte.md` §2, §6.
+6. **Feinschliff:** Nachschwingen, Blinzeln, Schatten, Easing,
+   Bewegungsunschärfe. `references/after-effects-grundlagen.md`.
+7. **Render und Abnahme** (Checkliste unten).
+
+Nicht jede Aufgabe braucht alle Schritte. Bei einer Einzelfrage („wie
+stelle ich Hold-Keys ein?“) direkt die passende Datei lesen und antworten.
+
+## Welche Datei wann
+
+| Frage, Aufgabe | Datei |
+|---|---|
+| Edy: was bekannt ist, Diagnose, Aufbau, Startwerte, Satzarten | `references/edy.md` |
+| Steif → lebendig, Lip-Sync-Abnahme, Hüpfer, Fehlerbilder, Ch oder AE? | `references/rezepte.md` |
+| Betonung, Reihenfolge, Halten, Blinzeln, Lip-Sync-Timing, Dosis | `references/schauspiel-und-timing.md` |
+| Fertige Expressions (Stauchen, Akzente, Überschwingen, Bart, Feder, Drift, Ton, Blinzeln) | `references/expressions.md` |
+| Puppet-Pins, Null-Steuerungen, Verformer, Duik, Kaufwerkzeuge, Rig-Rezept | `references/ae-verformung-und-rig.md` |
+| AE-Neuerungen, Projektaufbau, Graph Editor, Easing, Unschärfe, Formebenen, Ton, Rendern, Kürzel | `references/after-effects-grundlagen.md` |
+| Ch-Oberfläche, Puppet-Aufbau, Griffe, Verhalten mit Reglern, Lip Sync, Aufnahme, Export, Fehler | `references/character-animator.md` |
+| Lip Sync von Ch nach AE, Wege im Vergleich | `references/ch-nach-ae.md` |
+| PSD anlegen, Import-Verhalten, Ebenen für Ch, verdeckte Flächen, Mundformen, Posen, Export | `references/photoshop.md` |
+| Skripte starten, ES3-Fallen, Match-Namen, Grenzen, Arbeitsregeln | `references/skripting.md` |
+| Quellen, Verlässlichkeit, offene Fragen | `references/quellen.md` |
+
+Die Dateien haben ein Inhaltsverzeichnis; nur den Abschnitt lesen, der
+gebraucht wird.
+
+## Mitgelieferte Skripte
+
+| Skript | Wo | Wozu |
+|---|---|---|
+| `scripts/edy_rig.jsx` | AE, Körper-Ebene ausgewählt | Steuer-Null mit Reglern, Ankerpunkt unten, Stauchen/Neigen auf Markern `A`/`a` mit Vorbereitung, Bart-Nachschwingen, Log |
+| `scripts/mund_komposition.jsx` | AE, Mund-Komposition offen | Viseme im Raster für „Copy Visemes for After Effects“ anordnen |
+| `scripts/ps_ebenen_pruefen.jsx` | PS, PSD offen | Ebenenbaum und Fehlerbericht für Character Animator (ändert nichts) |
+
+Alle drei sind in einer Simulation geprüft, aber **noch nicht in echtem
+AE/PS gelaufen**. Beim ersten Einsatz an einer Kopie testen, Log lesen,
+Ergebnis ansehen. Einstellungen stehen oben im jeweiligen Skript.
+
+## Sprache der Oberfläche
+
+- Menüs und Effekte deutsch nennen, das englische Original in Klammern,
+  wenn die Übersetzung unsicher ist. Character Animator ist bei vielen in
+  Englisch; Verhaltens- und Reglernamen dort englisch lassen.
+- Findet die Nutzerin einen Namen nicht: Suchfeld im Bedienfeld „Effekte und
+  Vorgaben“ (Effects & Presets) oder Quick Apply nutzen, oder nach einem
+  Screenshot fragen.
+- Expressions sprachunabhängig schreiben: Effekte über Namen, die das Skript
+  selbst vergeben hat, oder über Index (`effect(3)(1)`), nicht über
+  übersetzte Eigenschaftsnamen.
+
+## Abnahme
+
+Vor jeder Lieferung durchgehen und das Ergebnis nennen:
+
+- [ ] Ein großer Akzent pro Satz, auf dem operativen Wort; kein Wippen auf
+      jeder Silbe.
+- [ ] Brauen führen, Bart hängt nach; nichts bewegt sich im Gleichschritt;
+      kein Twinning.
+- [ ] Jede Bewegung mit Vorbereitung und Ausschwingen; keine linearen Keys.
+- [ ] Halten lebt (Augen, Blinzeln auf Gedankenwechsel, Ausschwingen); keine
+      sichtbare Dauerschleife.
+- [ ] Lip Sync: Mund 1–2 Frames vor dem Ton, M/B/P mindestens 2 Frames zu,
+      kein Flackern.
+- [ ] Verformung im Rahmen (Sprechen ±2–4 %, Hüpfer ≤ ±10 %), Fläche bleibt
+      gleich, Ankerpunkt am Boden.
+- [ ] Nichts blitzt oder springt: verdeckte Flächen gefüllt, keine Ränder
+      beim Stauchen, Gesicht rutscht nicht, Bart sitzt am Ansatz.
+- [ ] Bewegungsunschärfe an (Ebene und Komposition).
+- [ ] Keine Expression-Fehler (gelbe Leiste), Skript-Logs gelesen.
+- [ ] Probe in Originalgröße angesehen, Ton synchron, richtiger Codec
+      (Alpha: ProRes 4444 oder PNG-Sequenz).
+
+## Arbeitsregeln
+
+- Vor Änderungen sichern (Kopie mit Versionsnummer). Vorhandene Keys und
+  Expressions nie ungefragt überschreiben.
+- Zahlen in diesem Skill sind Startwerte. Abgenommen wird mit dem Auge, in
+  Bewegung, in Originalgröße.
+- Als „ungeprüft“ oder „laut Forum“ markierte Angaben beim Weitergeben so
+  kennzeichnen. Bei Versionsfragen die Tabelle in
+  `references/after-effects-grundlagen.md` §1 und `references/quellen.md`
+  ansehen.
+- Ändern sich Erkenntnisse (ein Skript lief in echtem AE, eine offene Frage
+  ist geklärt), die betroffene Datei und `references/quellen.md` anpassen.
