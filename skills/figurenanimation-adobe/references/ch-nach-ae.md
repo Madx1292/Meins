@@ -42,8 +42,12 @@ kommen nicht von AE zurück nach Ch.
    dazu (kamerageführt). Skript: `scripts/mund_komposition.jsx` legt die
    Ebenen automatisch so an.
 4. Mund-Komposition in die Gesichts-/Körper-Komposition legen, Ebene
-   auswählen, **Ebene > Zeit > Zeitverzerrung aktivieren**, Zeitmarke an den
-   Anfang, **Bearbeiten > Einfügen**.
+   auswählen, **Ebene > Zeit > Zeitverzerrung aktivieren**. Das Ende der
+   Ebene bis ans Szenenende ziehen und den **End-Key löschen**, den AE beim
+   Aktivieren automatisch setzt (er läge sonst zwischen den Lip-Sync-Keys
+   und ließe den Mund dort durch falsche Formen laufen). Zeitmarke an den
+   Anfang, **Bearbeiten > Einfügen**. [Empf.; folgt aus dem Verhalten der
+   Zeitverzerrung, nicht aus dem Ch-Handbuch]
 5. Alle Zeitverzerrungs-Keys auswählen und auf **Interpolation unterdrücken**
    (Hold) stellen, falls sie es nicht schon sind.
 6. **Prüfen, bevor weitergearbeitet wird:**
