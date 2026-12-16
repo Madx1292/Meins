@@ -413,7 +413,7 @@ R, S, Uh, W-Oo). `edy_rig.jsx` legt das an (Schritt 7).
 // 3D-Punkt-Steuerung "Mund Werte" auf der Mund-Ebene
 // [Kiefer 0..1, Schnurrbart hoch -1..1, Schnurrbart breit -1..1]
 // Reihenfolge: Neutral, Aa, D, Ee, F, L, M, Oh, R, S, Uh, W-Oo
-var J = [0, 1, 0.2, 0.25, 0.1, 0.35, 0, 0.6, 0.3, 0.15, 0.45, 0.3];
+var J = [0, 1, 0.2, 0.25, 0.1, 0.5, 0, 0.6, 0.3, 0.15, 0.45, 0.3];
 var H = [0, 0.6, 0.1, 0.2, -0.15, 0.25, -0.35, 0.25, 0.1, 0.1, 0.2, 0.05];
 var B = [0, 0.1, 0.25, 0.4, 0.1, 0.1, 0.05, -0.2, 0, 0.3, -0.25, -0.45];
 var fdM = source.frameDuration;
