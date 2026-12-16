@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: akzent-expression-bart
+expected_outcome: |
+  Gültige After-Effects-Expressions: Skalierung liest Marker, streckt vor dem
+  Akzent, staucht mit gleicher Fläche und federt gedämpft nach, ohne Sprünge
+  bei dicht liegenden Markern; Bart-Expression mit zeitversetztem Nachlauf,
+  die die Verschachtelung (Bart in der Unterkomposition) richtig behandelt;
+  dazu klare Anleitung, wo was eingefügt wird und wo die Ankerpunkte sitzen.
