@@ -104,7 +104,10 @@ Kompositionsmarker der Szene: `A`, `a`, `Gedanke`, `Blinzeln`,
 3. **After Effects, Mund:** `mund_komposition.jsx`, Zeitverzerrung,
    Einfügen, Werte prüfen, Testsatz.
 4. **After Effects, Körper:** Gesicht und Koffer in „Edy Körper“, in die
-   Szene, Ebene auswählen, `edy_rig.jsx`. Log lesen.
+   Szene, Ebene auswählen, `edy_rig.jsx`. Log lesen. Beim Anleiten dazusagen:
+   Das Gesicht muss in „Edy Körper“ bleiben, weil nur diese Ebene gestaucht
+   und geneigt wird; Augen, Brauen oder Mund außerhalb würden stehen bleiben
+   und über den Koffer rutschen.
 5. **Marker:** Betonungen mit Ziffernblock-\* setzen und benennen
    (`rezepte.md` §2).
 6. **Schauspiel-Durchgang:** große Posen von Hand keyen (Neigung zum

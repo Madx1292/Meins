@@ -26,6 +26,11 @@ Wie verlässlich welche Angabe ist, steht in `references/quellen.md`.
   Klammern), Werte, Expressions zum Einfügen, kurze nummerierte Schritte.
   Nie so tun, als wäre eine Datei geöffnet worden; um Screenshot, Ebenenbaum
   oder kurzen Render bitten.
+- **Aufbau-Schritte begründen:** Zu jedem Schritt, der die Struktur festlegt
+  (welche Ebene in welche Komposition, wo der Ankerpunkt sitzt, was getrennt
+  und was zusammen bleibt), ein Halbsatz *warum* und was sonst passiert. Die
+  Nutzerin setzt die Anleitung später allein um und passt sie an ihre Datei
+  an; ohne Grund baut sie leicht genau das um, was so bleiben muss.
 - **In einer Cloud-Sitzung ohne Adobe-Programme:** Expressions und Skripte
   schreiben, Syntax prüfen, Rechnungen simulieren (`node`), Pläne und
   Anleitungen vorbereiten. Ehrlich sagen, dass nichts in AE/PS gelaufen ist.
@@ -46,6 +51,14 @@ Wie verlässlich welche Angabe ist, steht in `references/quellen.md`.
 5. **Halten lebt aus Augen und Ausschwingen,** nicht aus Dauerschleifen
    (kein Atmen, Schweben, Pulsieren im Leerlauf).
 6. **Kein Twinning:** links und rechts nie gleich und nie im selben Frame.
+7. **Das Gesicht ist Teil der Form:** Ein aufgedrucktes Gesicht muss jede
+   Verformung mitmachen. Darum liegen Körper und Gesicht (Augen, Brauen,
+   Mund) in **derselben** Unterkomposition, und gestaucht und geneigt wird
+   nur diese als Ganzes. Liegen Gesichtsteile als eigene Ebenen in der Szene
+   darüber, bleiben sie beim Stauchen stehen und rutschen über den Koffer.
+   Was nachschwingen soll (Bart), bekommt innerhalb dieser Unterkomposition
+   eine eigene Ebene mit Ankerpunkt am Ansatz. Diesen Grund beim Anleiten
+   immer mit aussprechen.
 
 Einzelheiten und Zahlen: `references/schauspiel-und-timing.md`.
 
@@ -60,8 +73,9 @@ Einzelheiten und Zahlen: `references/schauspiel-und-timing.md`.
 3. **Character Animator:** Lip Sync berechnen, nachbessern, übergeben.
    `references/character-animator.md`, `references/ch-nach-ae.md`, Skript
    `mund_komposition.jsx`.
-4. **After-Effects-Rig:** Gesicht und Körper in eine Unterkomposition,
-   Ankerpunkt unten, Steuerung und Expressions. `references/ae-verformung-und-rig.md`,
+4. **After-Effects-Rig:** Gesicht und Körper in eine Unterkomposition
+   (Grund siehe Kernprinzip 7), Ankerpunkt unten (sonst staucht und kippt
+   die Figur um die Mitte und schwebt), Steuerung und Expressions. `references/ae-verformung-und-rig.md`,
    `references/expressions.md`, Skript `edy_rig.jsx`.
 5. **Schauspiel-Durchgang:** Marker auf Betonungen, große Posen von Hand,
    Brauen und Augen versetzt. `references/rezepte.md` §2, §6.
