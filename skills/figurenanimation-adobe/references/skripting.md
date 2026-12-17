@@ -222,6 +222,7 @@ Die Menü-ID ändert sich je Version (5014 … 5028, 2057): nie fest eintragen.
 | `regie_marker.jsx` | AE | `MODUS = "einlesen"`: liest `regie.txt` (Zeilen `Zeit Kommentar \| Dauer`, Zeit als Sekunden, m:ss.xx, mm:ss:ff oder h:mm:ss:ff) und setzt Kompositionsmarker; warnt bei Zeiten nach dem Kompositionsende. `MODUS = "ausgeben"`: schreibt die vorhandenen Marker als Liste `regie_aus_ae.txt` |
 | `mund_komposition.jsx` | AE | ordnet in der geöffneten Mund-Komposition die Visem-Ebenen im Character-Animator-Raster an (1 s je Visem, umstellbar auf Frames) |
 | `mundformen.py` | Python 3 (ohne Zusatzpakete) | macht aus Wortzeiten (TSV `Start Ende Wort` oder JSON, etwa aus einem lokalen Transkript) eine Liste von Mundformen A–H/X mit Kiefer- und Schnurrbartwerten; Deutsch oder Englisch, Mund 1 Frame vor dem Ton, Mindesthaltezeit 2 Frames, Ruhe-Mund nach Pausen. Ausgabe JSON für HTML/HyperFrames oder TSV. Ersatz, wenn Rhubarb Lip Sync nicht verfügbar ist (`html-hyperframes.md`) |
+| `abnahme_messen.py` | Python 3 mit numpy und Pillow, ffmpeg | misst am fertigen Video, ob das Spiel sichtbar ist: Lip-Sync-Versatz, Mund in Pausen, Mund je Laut (mit Lautliste aus Rhubarb oder `mundformen.py`), Kiefer und Schnurrbart im Verhältnis zur Mundöffnung, Blick in Augendurchmessern, Hinwendung des Körpers, Augen, Brauen in Brauendicken, Stillstand; verfolgt die Figur über Schnitte und Zooms; schreibt Bericht, Belegbild in Handygröße und die Spur je Frame (`abnahme-messen.md`) |
 | `ps_ebenen_pruefen.jsx` | PS | listet den Ebenenbaum und meldet fehlende/falsch geschriebene Character-Animator-Namen, „+“-Fehler, ausgeblendete Ebenen, Smart Objects in Rig-Teilen |
 
 Die vier `.jsx`-Skripte sind gegen die dokumentierte API geschrieben und so weit geprüft,
@@ -229,7 +230,7 @@ wie es ohne Adobe-Programme geht: Syntax als ES3, Probelauf gegen ein
 nachgebautes AE-/PS-Objektmodell, die erzeugten Expressions mit Zahlen
 durchgerechnet (Haltungen bleiben, Akzente kehren zur Haltung zurück, Fläche
 konstant, keine Sprünge bei dicht liegenden Gesten, Umlaute in Markern).
-Kiefer und Schnurrbart sind mit einer Visem-Folge durchgerechnet (Bart länger bei „Aa“, Schnurrbart drückt bei M, in Pausen Ruhe). `mundformen.py` lief hier mit echten Wortzeiten eines 46-s-Videos (259 Formen, kürzeste 2 Frames). **In echtem AE/PS sind die `.jsx`-Skripte noch nicht gelaufen:** Beim ersten Einsatz an
+Kiefer und Schnurrbart sind mit einer Visem-Folge durchgerechnet (Bart länger bei „Aa“, Schnurrbart drückt bei M, in Pausen Ruhe). `mundformen.py` lief hier mit echten Wortzeiten eines 46-s-Videos (259 Formen, kürzeste 2 Frames). `abnahme_messen.py` lief an einem echten 720p-Film und an einer Gegenprobe (Ergebnis in `abnahme-messen.md` §7). **In echtem AE/PS sind die `.jsx`-Skripte noch nicht gelaufen:** Beim ersten Einsatz an
 einer Kopie testen, das Log lesen und das Ergebnis in der Vorschau ansehen.
 
 **Gesten-Kern an zwei Stellen:** `edy_rig.jsx` enthält den Kern als

@@ -222,7 +222,8 @@ const BRAUEN   = [[0, "freundlich"],          // Grundausdruck
 - Grobe Synchronprüfung: `npx hyperframes measure sync probe.mp4 --roi
   x,y,w,h` misst den Versatz zwischen Mundbewegung und Lautstärke (kein
   Lautvergleich) [D].
-- Danach `gesicht-und-sprechen.md` §10 und die Abnahme in `SKILL.md`.
+- Danach die Messung am Render: `scripts/abnahme_messen.py` mit der
+  Lautliste, nach der der Mund animiert wurde (`abnahme-messen.md`).
 - Telemetrie der Kommandozeile abschalten: `HYPERFRAMES_NO_TELEMETRY=1`
   (oder `DO_NOT_TRACK=1`) [T].
 
@@ -239,7 +240,7 @@ lesen. Für die Figur:
   mit Zeiten. Sonst die Nutzerin bitten, Rhubarb am PC laufen zu lassen
   (§4 a) und die JSON hochzuladen.
 - Vor dem Endrender kurze Ausschnitte rendern und Standbilder an
-  Formwechseln ansehen; die Prüfliste durchgehen.
+  Formwechseln ansehen; dann am Render messen (`abnahme-messen.md`).
 
 ## 9. Grenzen und Fallen
 

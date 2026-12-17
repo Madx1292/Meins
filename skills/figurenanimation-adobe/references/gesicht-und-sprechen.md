@@ -21,7 +21,7 @@ beim Sprechen“). Frames: 1 Frame = 40 ms bei 25 fps, 33 ms bei 30 fps.
 7. Brauen: Ausdruck pro Gedanke
 8. Versatz im Gesicht
 9. Umsetzung je Werkzeug
-10. Prüfliste: Wirkt die Sprech-Einstellung leblos?
+10. Prüfen: messen statt abhaken
 
 ---
 
@@ -76,6 +76,13 @@ Formen wie bei Rhubarb Lip Sync (Preston-Blair-Namen in Klammern) [Q]:
 | G (FV) | Oberzähne auf Unterlippe | F, V | F |
 | H (L) | Zunge oben, zwischen C und D offen | L | L |
 | X (rest) | Ruhe, Lippen zu, entspannt | Pausen | Neutral |
+
+**Zeichnungen:** Die Mundformen der Figur kommen von der Nutzerin (ihre
+Character-Animator-Puppe oder PSD), nicht von Claude. Müssen neue entstehen,
+unterscheiden sie sich im **Umriss**: „a“ (D) mind. 1,3-mal so hoch wie B/C,
+„o/u/w“ (F) höchstens 0,75-mal so breit wie B/C/D, m/b/p (A) zu. Eine Form
+in drei Größen ist kein Lip Sync. Vor dem Einbau ein Formenblatt aller
+Formen nebeneinander in Liefergröße zeigen.
 
 A–F sind das Minimum, G, H, X sind Zusatz. Die Zuordnung zu den
 Character-Animator-Visemen ist eine Ableitung [A]; damit lassen sich die
@@ -179,6 +186,21 @@ oder Augen-Sprung [A]).
    Phrasenende zum Gegenüber (Kendon) [Q]. Grundhaltung im Erklärvideo:
    Blick in die Kamera; kurze Denk-Blicke zur Seite oder nach oben.
 
+**Groß genug** [A, gemessen]: Ein Blick zur Grafik, den man auf dem Handy
+nicht sieht, gibt es nicht. Bei Augen mit Weiß reicht eine Iris-Verschiebung
+ab ca. 0,35 Augendurchmesser. Bei **Knopfaugen** (schwarze Punkte ohne Weiß)
+zeigt nur der Ort des ganzen Augenpaars die Richtung: beide Pupillen um
+mindestens einen Augendurchmesser verschieben und den Körper mitnehmen
+(neigen oder rücken, ≥ 2 % der Gesichtshöhe). An einem echten Film waren
+0,35 Augendurchmesser bei Knopfaugen auf dem Handy nicht als Blick zu
+erkennen. Werte für die eigene Figur vor dem Bau in Pixel umrechnen
+(`abnahme-messen.md` §3).
+
+**Tafeln und Aufzählungen** [A]: Jede Tafel bekommt ihren eigenen
+Blickwechsel (0,5–1 s vor dem Wort) und eine kleine Hinwendung; zwischen
+zwei Tafeln kurz zurück zum Zuschauer. Ein einziger gehaltener Seitenblick
+über mehrere Tafeln wirkt wie ein Standbild.
+
 ## 7. Brauen: Ausdruck pro Gedanke
 
 - **Augen zeigen den Gedanken, dann beginnen die Brauen** den
@@ -240,28 +262,27 @@ In jedem Werkzeug gilt: Blick und Brauen stehen in der **Regie-Tabelle**
 (`regie-und-gespuer.md` §3), Spalten „Blick“ und „Ausdruck“, und werden mit
 der Nutzerin abgestimmt, bevor gebaut wird.
 
-## 10. Prüfliste: Wirkt die Sprech-Einstellung leblos?
+## 10. Prüfen: messen statt abhaken
+
+Ob die Regeln oben im fertigen Video ankommen, wird gemessen
+(`abnahme-messen.md`, Skript `scripts/abnahme_messen.py`): Mund je Laut,
+Kiefer und Schnurrbart im Verhältnis zur Mundöffnung, Blickweite in
+Augendurchmessern, Hinwendung, Brauen in Brauendicken, Augen und
+Stillstand. Die Grenzwerte sind relativ zur Figur (§2 dort).
+
+Was die Messung nicht sieht, mit dem Auge prüfen (Ton aus, bei 200–400 %
+und in Handygröße):
 
 1. **Ton aus:** Liest es sich noch als Sprechen und als Gedanke?
-2. **Breit/schmal:** Wechseln breite und schmale/runde Formen, oder geht nur
-   ein Oval auf und zu?
-3. **Zwei Achsen:** Bewegen sich Bart (Kiefer) **und** Schnurrbart (Form)?
-4. **M/B/P** mindestens 2 Frames zu, F/V sichtbar, S/Sch mit engem Kiefer?
-5. Keine Form kürzer als 2 Frames, kein Flackern; nicht jede Silbe animiert.
-6. Formen 1–2 Frames vor dem Ton; betonte Vokale größer, unbetonte kleiner?
-7. **Pausen:** über 350 ms geschlossen, 120–350 ms entspannt, kein
-   eingefrorener halb offener Mund?
-8. **Augen** bewegen sich (Sprünge 2–3 Frames, Blickwechsel 3–4 Frames)?
-9. **Blick zur Grafik** ca. 1 s vor dem Begriff, zurück zur Kamera am
-   Satzende?
-10. **Blinzeln** schnell zu, langsamer auf, ganz geschlossen, an Gedanken-
-    und Blickwechseln, nicht im Takt?
-11. **Ausdruck pro Gedanke**, Brauen führen, keine Dauer-Emotion; nicht in
-    den ersten/letzten 8 Frames?
-12. **Asymmetrie** bei Brauen und Lidern, kein Twinning?
-13. **Versatz:** Brauen, Augen, Kiefer, Schnurrbart nie im selben Frame?
-14. **Kein Halten über ca. 2 s** ohne Blinzeln oder Augen-Sprung?
-15. **Gleichförmigkeit:** Sind alle Haltezeiten und Übergänge etwa gleich
-    lang? Dann variieren.
-16. **Mund im Bart sauber:** keine Kante, kein Flicken, kein zweiter Bart
-    um den Mund (`photoshop.md` §5), auch in gestauchten Posen.
+2. **Nicht jede Silbe:** keine Form kürzer als 2 Frames, kein Flackern;
+   betonte Vokale größer, unbetonte kleiner.
+3. **F/V sichtbar, S/Sch mit engem Kiefer.**
+4. **Blinzeln** schnell zu, langsamer auf, ganz geschlossen, an Gedanken-
+   und Blickwechseln, nicht im Takt.
+5. **Ausdruck pro Gedanke** und passend zum Satz; keine Dauer-Emotion.
+6. **Asymmetrie und Versatz:** Brauen, Augen, Kiefer, Schnurrbart nie im
+   selben Frame; kein Twinning.
+7. **Gleichförmigkeit:** Sind alle Haltezeiten und Übergänge etwa gleich
+   lang? Dann variieren.
+8. **Mund im Bart sauber:** keine Kante, kein Flicken, kein zweiter Bart
+   um den Mund (`photoshop.md` §5), auch in gestauchten Posen.

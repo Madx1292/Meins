@@ -159,7 +159,9 @@ Einatmen vor dem Satz: `aufrichten 0.4 langsam` kurz davor. Alte Marker
    zusätzlich (die Expressions rechnen auf `value`).
 7. **Feinschliff:** Bart-Nachlauf prüfen, Blinzeln auf Gedankenwechsel,
    Augen im Halten, Schatten, Bewegungsunschärfe.
-8. **Render und Abnahme** nach der Checkliste in `SKILL.md`.
+8. **Render und Abnahme:** am fertigen Video messen (`abnahme-messen.md`,
+   `scripts/abnahme_messen.py`). Edy hat Knopfaugen: Blick = ganzes
+   Augenpaar ≥ 1 Augendurchmesser plus Hinwendung des Koffers.
 
 **Altes Rig aufrüsten:** Wurde `edy_rig.jsx` schon früher ausgeführt (Regler
 „Akzent A %“ usw.), im Skript oben `UEBERSCHREIBEN = true` setzen und erneut

@@ -135,6 +135,14 @@ genauen Wortlaut ankommt, die Handbuchseite selbst öffnen.
 15. **Hausstil gegen HyperFrames-Leitfaden:** Der Figuren-Leitfaden von
     HyperFrames empfiehlt eine Atem-Schleife im Leerlauf; dieser Skill
     bleibt bei „keine sichtbare Dauerschleife“ (Kernprinzip 7).
+16. **Grenzwerte der Abnahme-Messung** (`abnahme-messen.md` §2): begründet
+    und an einer Figur kalibriert (ein zu steifer Film fällt durch, eine
+    Gegenprobe besteht), nicht an vielen Figuren bestätigt. Bei der zweiten
+    und dritten Figur prüfen, ob Urteil der Messung und Urteil der Nutzerin
+    übereinstimmen, und die Werte dann hier festhalten.
+17. **Mundmessung mit `mundformen.py` als Lautliste:** Taugt nur, wenn der
+    Mund auch nach dieser Liste animiert wurde; gegen einen nach Rhubarb
+    animierten Clip trifft sie zu wenig (Mund fällt fälschlich durch).
 
 ## Neu prüfen, wenn …
 
@@ -146,4 +154,6 @@ genauen Wortlaut ankommt, die Handbuchseite selbst öffnen.
   `skripting.md` §10 eintragen);
 - eine neue HyperFrames-Version erscheint (Determinismus-Regeln,
   Lint-Regeln und Kommandozeile in `html-hyperframes.md` §6–7 abgleichen);
-- die HTML-Vorlage zum ersten Mal mit echten Ebenen gelaufen ist.
+- die HTML-Vorlage zum ersten Mal mit echten Ebenen gelaufen ist;
+- die Abnahme-Messung an einer weiteren Figur gelaufen ist (Grenzwerte
+  gegen das Urteil der Nutzerin abgleichen, `abnahme-messen.md` §7).

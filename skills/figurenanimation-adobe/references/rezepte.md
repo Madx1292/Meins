@@ -218,5 +218,5 @@ was in AE die Gesten-Marker sind: Haltungen nach Bedeutung, nicht nach Takt.
 
 - Vorschau: H.264 aus der Renderliste. Lieferung mit Transparenz: ProRes 4444
   oder PNG-Sequenz (Straight-Alpha). Einzelheiten `after-effects-grundlagen.md` §7.
-- Abnahme vor jeder Lieferung: Checkliste in `SKILL.md` (Abschnitt
-  „Abnahme“).
+- Abnahme vor jeder Lieferung: am fertigen Video messen
+  (`abnahme-messen.md`, `scripts/abnahme_messen.py`), dann mit dem Auge.

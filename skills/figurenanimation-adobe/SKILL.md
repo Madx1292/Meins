@@ -1,6 +1,6 @@
 ---
 name: figurenanimation-adobe
-description: Fachwissen für Figurenanimation mit After Effects, Photoshop, Character Animator und HTML (HyperFrames/GSAP) – Funktionen, Rezepte, Expressions und Skripte, damit eine sprechende Figur elastisch und natürlich spielt statt steif. Immer laden bei AE, Photoshop-Ebenen für Animation, Character Animator (Ch), Puppets, Lip Sync, Mundformen/Visemen, Rhubarb, Kiefer, Squash and Stretch, Nachschwingen, Bart, Augen, Blick, Brauen, Blinzeln, Rig, Puppet-Pins, Duik, Expressions, Graph Editor, Bewegungsunschärfe, ExtendScript oder einer Figur in HyperFrames – und immer bei der Koffer-Figur Edy. Auch bei „wirkt steif“, „mechanisch“, „roboterhaft“, „zuckt in Abständen“, „welche Bewegung wann“, „lebendiger“, „natürlicher“, „Mund geht nur auf und zu“, „Doppelbart“, „starrt“, „Gesicht immer gleich“ oder „wie in Character Animator, nur besser“.
+description: Fachwissen für Figurenanimation mit After Effects, Photoshop, Character Animator und HTML (HyperFrames/GSAP) – Funktionen, Rezepte, Expressions und Skripte, damit eine sprechende Figur elastisch und natürlich spielt statt steif. Immer laden bei AE, Photoshop-Ebenen für Animation, Character Animator (Ch), Puppets, Lip Sync, Mundformen/Visemen, Rhubarb, Kiefer, Squash and Stretch, Nachschwingen, Bart, Augen, Blick, Brauen, Blinzeln, Rig, Puppet-Pins, Duik, Expressions, Graph Editor, Bewegungsunschärfe, ExtendScript oder einer Figur in HyperFrames – und immer bei der Koffer-Figur Edy. Auch bei „wirkt steif“, „mechanisch“, „roboterhaft“, „zuckt in Abständen“, „welche Bewegung wann“, „lebendiger“, „natürlicher“, „Mund geht nur auf und zu“, „Doppelbart“, „starrt“, „Gesicht immer gleich“, „wie in Character Animator, nur besser“ oder wenn ein fertiges Figurenvideo geprüft, abgenommen oder vor der Lieferung gemessen werden soll.
 ---
 
 # Figurenanimation mit After Effects, Photoshop, Character Animator und HTML
@@ -125,8 +125,9 @@ Einzelheiten und Zahlen: `references/regie-und-gespuer.md` (wann was) und
    `references/rezepte.md` §2, §6.
 7. **Feinschliff:** Nachschwingen, Blinzeln auf Gedankenwechsel, Schatten,
    Easing, Bewegungsunschärfe. `references/after-effects-grundlagen.md`.
-8. **Render und Abnahme** (Checkliste unten, mit den vier Tests aus
-   `references/regie-und-gespuer.md` §8).
+8. **Render und Abnahme:** am fertigen Video messen
+   (`scripts/abnahme_messen.py`), nicht abhaken. Siehe „Abnahme“ unten und
+   `references/abnahme-messen.md`.
 
 Nicht jede Aufgabe braucht alle Schritte. Bei einer Einzelfrage („wie
 stelle ich Hold-Keys ein?“) direkt die passende Datei lesen und antworten.
@@ -148,6 +149,7 @@ stelle ich Hold-Keys ein?“) direkt die passende Datei lesen und antworten.
 | Lip Sync von Ch nach AE, Wege im Vergleich | `references/ch-nach-ae.md` |
 | PSD anlegen, Import-Verhalten, Ebenen für Ch, verdeckte Flächen, Mundformen, Posen, Export | `references/photoshop.md` |
 | Skripte starten, ES3-Fallen, Match-Namen, Grenzen, Arbeitsregeln | `references/skripting.md` |
+| Abnahme: Mindestgrößen relativ zur Figur, Messung am fertigen Video, Lieferung mit Beleg | `references/abnahme-messen.md` |
 | Quellen, Verlässlichkeit, offene Fragen | `references/quellen.md` |
 
 Die Dateien haben ein Inhaltsverzeichnis; nur den Abschnitt lesen, der
@@ -162,13 +164,16 @@ gebraucht wird.
 | `scripts/mund_komposition.jsx` | AE, Mund-Komposition offen | Viseme im Raster für „Copy Visemes for After Effects“ anordnen |
 | `scripts/ps_ebenen_pruefen.jsx` | PS, PSD offen | Ebenenbaum und Fehlerbericht für Character Animator (ändert nichts) |
 | `scripts/mundformen.py` | Python 3, überall | Wortzeiten oder Rhubarb-Ausgabe → Mundformen A–H/X mit Vorlauf, Pausenregeln, Zwischenformen, Kiefer- und Schnurrbartwerten; JSON/TSV für AE oder HTML |
+| `scripts/abnahme_messen.py` | Python 3 + numpy + Pillow, ffmpeg | Misst am fertigen Video Mund je Laut, Kiefer, Blick, Hinwendung, Brauen, Augen, Stillstand; Bericht, Belegbild, Spur je Frame |
 | `assets/hyperframes_figur.html` | HyperFrames-Projekt | Figur als Unterkomposition: Körper mit Gesten-Kern, Kiefer und Bart, Schnurrbart, Mund, Augen mit Blicksprüngen und Blinzeln, Brauen; gesteuert über Listen |
 
 **Prüfstand:** Die vier `.jsx` sind in einer Simulation geprüft, aber
 **noch nicht in echtem AE/PS gelaufen**. `mundformen.py` lief an echtem Ton
 und wurde mit Rhubarb verglichen. Das HTML-Template lief durch die echte
 HyperFrames-Prüfung und wurde gerendert, aber nur mit Platzhalter-Ebenen,
-noch nicht mit einer echten Figur. Beim ersten Einsatz an einer Kopie
+noch nicht mit einer echten Figur. `abnahme_messen.py` lief an einem echten
+720p-Film (fällt dort an den Stellen durch, die man sieht) und an einer
+Gegenprobe mit großen Bewegungen (besteht). Beim ersten Einsatz an einer Kopie
 testen, Log lesen, Ergebnis ansehen. Einstellungen stehen oben in der
 jeweiligen Datei.
 
@@ -184,50 +189,57 @@ jeweiligen Datei.
   selbst vergeben hat, oder über Index (`effect(3)(1)`), nicht über
   übersetzte Eigenschaftsnamen.
 
-## Abnahme
+## Abnahme: messen, belegen, erst dann liefern
 
-Vor jeder Lieferung durchgehen und das Ergebnis nennen:
+Eine Liste zum Abhaken hat an einem echten Film versagt: Blick, Brauen,
+Bart und Mundformen waren „eingebaut“ und abgehakt, im fertigen Video aber
+nur wenige Pixel groß. Wer die Arbeit gemacht hat, sieht beim Abhaken, was
+er gemeint hat. Darum wird am gerenderten Video gemessen.
+Alles Nähere: `references/abnahme-messen.md`.
 
-- [ ] Jede Bewegung hat einen Grund im Text (Regie-Tabelle); viele
-      Betonungen bleiben ohne Körpergeste.
-- [ ] Ein großer Akzent pro Satz, auf dem operativen Wort; kein Wippen auf
-      jeder Silbe.
-- [ ] Takt-Test: Der nächste Akzent ist nicht vorhersagbar; keine zwei
-      Gesten gleich (Art, Größe, Tempo); Seite nicht im Wechsel.
-- [ ] Mitte-Test: Innerhalb eines Gedankens kein Zurück in die Mitte;
-      Haltungen wechseln an Gedankengrenzen.
-- [ ] Stummfilm-Test: Frage, Verneinung, Freude sind ohne Ton erkennbar.
-- [ ] Bild vor Ton (2–4 Frames). Brauen führen, Bart hängt nach; nichts im
-      Gleichschritt; kein Twinning.
-- [ ] Jede Bewegung mit Vorbereitung und Ausschwingen; keine linearen Keys.
-- [ ] Halten lebt (Augen, Blinzeln auf Gedankenwechsel, Nachgeben in die
-      Haltung); keine sichtbare Dauerschleife.
-- [ ] Lip Sync: Mund 1–2 Frames vor dem Ton, M/B/P mindestens 2 Frames zu,
-      F/V sichtbar, jede Form mindestens 2 Frames, in Pausen ab ca. 0,35 s
-      geschlossen.
-- [ ] Zwei Achsen: Kinnbart geht mit dem Kiefer, Schnurrbart mit der
-      Oberlippe; kein Mund, der nur als Oval skaliert.
-- [ ] Blick: geht zur Grafik, bevor sie genannt wird, und am Phrasenende
-      zurück; kein Starren, Augen nicht im Gleichschritt.
-- [ ] Brauen wechseln pro Gedanke den Ausdruck (Begrüßung freundlich, nicht
-      besorgt).
-- [ ] Mund im Bart sauber: kein Doppelbart, keine Flicken oder doppelten
-      Kanten, auch in gestauchten Posen (bei 200–400 % ansehen).
-- [ ] Verformung im Rahmen (Sprechen ±2–4 %, Hüpfer ≤ ±10 %), Fläche bleibt
-      gleich, Ankerpunkt am Boden.
-- [ ] Nichts blitzt oder springt: verdeckte Flächen gefüllt, keine Ränder
-      beim Stauchen, Gesicht rutscht nicht, Bart sitzt am Ansatz.
-- [ ] Bewegungsunschärfe an (Ebene und Komposition).
-- [ ] Keine Expression-Fehler (gelbe Leiste), Skript-Logs gelesen.
-- [ ] Probe in Originalgröße angesehen, Ton synchron, richtiger Codec
-      (Alpha: ProRes 4444 oder PNG-Sequenz).
+1. **Vor dem Bau** die Mindestgrößen in Pixel umrechnen (Gesichtshöhe,
+   Augendurchmesser, Brauendicke im fertigen Bild; Tabelle in
+   `abnahme-messen.md` §2 und §3). Regler so einstellen, dass die Ausschläge
+   diese Pixel erreichen.
+2. **Nach dem Render** `scripts/abnahme_messen.py` laufen lassen, mit der
+   Lautliste, nach der der Mund animiert wurde (oder Rhubarb auf den Ton).
+3. **Nicht bestanden heißt nicht liefern.** Beheben, neu rendern, neu
+   messen. Lässt sich ein Punkt nicht beheben (es fehlen z. B.
+   Mundzeichnungen), sagen, was fehlt, und nicht als fertig liefern.
+4. **Bestanden:** Belegbild und Film in Handygröße ansehen, dann die
+   Augen-Tests, die keine Zahl ersetzt (Takt, Mitte, Stummfilm, Mund im Bart
+   sauber, Ausdruck passt; `abnahme-messen.md` §6).
+5. **Liefern** mit dem Messbericht (Wert und Ziel je Punkt), `belege.png`,
+   dem, was nicht prüfbar war, und bewussten Ausnahmen mit Zeit und Grund.
+   Kein „deutlich“, „natürlich“ oder „erledigt“ ohne Zahl oder Bild.
+
+Gemessen wird: Lip-Sync-Versatz, Mund in Pausen, Mund je Laut (a weit, o/u
+rund, m/b/p zu), Kiefer/Kinnbart und Schnurrbart, Blickweite, Hinwendung
+des Körpers zum Blick, Augen leben, Brauen, längster Stillstand.
+
+Läuft das Werkzeug nicht (kein Python, kein ffmpeg, keine Lautliste), das
+sagen und das Video als **ungeprüft** liefern. Die Grenzwerte nie still
+lockern, bis ein Film besteht; knapp daneben heißt: Wert und Bild zeigen und
+die Nutzerin entscheiden lassen.
+
+Weiter von Hand zu prüfen: Bewegungsunschärfe an, keine Expression-Fehler
+(gelbe Leiste), Skript-Logs gelesen, Verformung im Rahmen (Sprechen ±2–4 %,
+Hüpfer ≤ ±10 %, Fläche bleibt gleich, Ankerpunkt am Boden), richtiger Codec
+(Alpha: ProRes 4444 oder PNG-Sequenz).
 
 ## Arbeitsregeln
 
 - Vor Änderungen sichern (Kopie mit Versionsnummer). Vorhandene Keys und
   Expressions nie ungefragt überschreiben.
-- Zahlen in diesem Skill sind Startwerte. Abgenommen wird mit dem Auge, in
-  Bewegung, in Originalgröße.
+- Zahlen in diesem Skill sind Startwerte. Pixelwerte aus Rezepten gelten
+  für die Ebene, nicht für das Bild: vor dem Bau in Pixel im fertigen Bild
+  umrechnen (`abnahme-messen.md` §3). Abgenommen wird erst mit der Messung,
+  dann mit dem Auge, in Handy- und Originalgröße.
+- Nicht mehr melden, als gemessen ist. „Eingebaut“ ist nicht „sichtbar“.
+- Mundformen der Nutzerin verwenden (ihre Ch-Puppe oder PSD), nicht selbst
+  zeichnen. Braucht es neue, müssen sie sich im Umriss unterscheiden (rund
+  schmal, a hoch, m/b/p zu), nicht nur in der Größe; vor dem Einbau ein
+  Formenblatt in Liefergröße zeigen.
 - Als „ungeprüft“ oder „laut Forum“ markierte Angaben beim Weitergeben so
   kennzeichnen. Bei Versionsfragen die Tabelle in
   `references/after-effects-grundlagen.md` §1 und `references/quellen.md`
