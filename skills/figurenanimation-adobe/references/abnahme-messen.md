@@ -189,6 +189,11 @@ die Grenzwerte lockern, bis es passt.
   (0,41) und Stillstand (7,9 s, 21,0–28,9 s) durch. Er besteht bei
   Lip-Sync-Versatz, Pausen und m/b/p. Das deckt sich mit dem Ansehen Bild
   für Bild.
+- **Zweite Fassung desselben Films** (neue Mundzeichnungen, Bart geht mit
+  dem Kiefer): besteht jetzt Kiefer (0,60), fällt aber bei m/b/p durch (14
+  von 25; Bild für Bild bestätigt: beim „p“ in „export“ bleibt der Mund
+  offen). Blick, Brauen, Hinwendung und Stillstand sind unverändert; die
+  Messung zeigt also auch, was zwischen zwei Fassungen nicht angefasst wurde.
 - **Gegenprobe:** Aus einem Standbild derselben Figur wurde ein grober
   Testclip mit großen Bewegungen gebaut (Blick 1,2 Augendurchmesser mit
   Neigung 2,5°, Brauen 1,3 Dicken, Akzente mit Stauchen, Mundformen nach

@@ -508,7 +508,13 @@ def messen(path, fig, aus, laute=None):
     br = [n for n in teile if n.startswith("braue")]
     if br:
         # Abstand Braue-Auge: so zaehlt nur das Heben der Brauen, nicht ein Verschieben des ganzen Gesichts
-        aug = dy if pup else np.zeros(len(zeilen))
+        # Bei zugekniffenen oder geschlossenen Augen fehlt die Augenhoehe: vom Nachbarn uebernehmen,
+        # damit ein Brauenheben beim Laecheln nicht unter den Tisch faellt
+        if pup and np.isfinite(dy).any():
+            ok_ = np.isfinite(dy)
+            aug = np.interp(np.arange(len(dy)), np.where(ok_)[0], dy[ok_])
+        else:
+            aug = np.zeros(len(zeilen))
         hub = -np.array([np.mean([z[n][1] for n in br]) if all(z[n][2] > 0.4 for n in br) else np.nan for z in zeilen]) + aug
         hs = np.where(im_sprechen, hub, np.nan)
         basis = np.nanmedian(hs); h_max = float(np.nanpercentile(hs, 99) - basis) / braue_d
