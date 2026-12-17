@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: lipsync-ch-nach-ae
+expected_outcome: |
+  Anleitung für „Copy Visemes for After Effects“: Mund-Komposition mit den
+  Visem-Ebenen im richtigen Raster und in richtiger Reihenfolge, Zeitverzerrung,
+  Einfügen, Hold-Keys, gleiche Bildrate, Prüfung der eingefügten Werte und
+  Vorziehen des Mundes um 1–2 Frames.

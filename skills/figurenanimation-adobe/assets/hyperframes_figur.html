@@ -1,0 +1,505 @@
+<!--
+  Sprechende Figur fuer HyperFrames (Unterkomposition) – Edy-Rig in HTML.
+
+  Was sie kann (alles als reine Funktion der Zeit, also in jedem Frame gleich,
+  vor- und rueckwaerts, mit mehreren Render-Workern):
+    - Mundbilder tauschen (genau eines sichtbar), Bart als Kiefer, Schnurrbart
+      als Lippen (hebt sich, presst bei M/B/P, breit bei E/I, schmal bei U/O)
+    - Gesten aus einer Regie-Liste mit dem Gesten-Kern (wie edy_rig.jsx in AE):
+      Haltungen, Akzente mit Vorbereitung und Ueberschwingen, Stauchen mit
+      gleicher Flaeche, Neigung aus dem Boden
+    - Bart haengt dem Ansatz nach (Drehung und Laenge), Brauen fuehren
+    - Blinzeln (schnell zu, langsamer auf), Blick mit Augen-Spruengen, kleine
+      Blickspruenge in langen Haltephasen, Blinzeln bei grossen Blickwechseln
+    - Brauen-Ausdruck pro Gedanke (freundlich, hoch, ernst, besorgt, skeptisch …)
+
+  Einbau (Pfade ab Projektwurzel):
+    compositions/figur.html  = diese Datei
+    assets/figur/…           = Ebenen als PNG (oder SVG), ALLE auf derselben
+                               Leinwand exportiert (gleich gross, transparent),
+                               damit sie ohne Verschieben deckungsgleich liegen.
+    In index.html:
+      <div id="figur-host" data-composition-id="figur"
+           data-composition-src="compositions/figur.html"
+           data-start="0" data-duration="46.5" data-track-index="1"
+           data-width="1920" data-height="1080"></div>
+    data-start des Hosts = data-start der Tonspur, sonst verschieben sich alle
+    Zeiten (in der Unterkomposition laeuft die Zeit ab Host-Start).
+    Bewegungsunschaerfe: am Root data-motion-blur="on" und
+    data-motion-blur-events="on" (die Bewegung kommt aus onUpdate).
+
+  Ebenen von unten nach oben (photoshop.md §5): Koerper mit Wangenbart (ohne
+  Mund, ohne Kinnbart) → Kinnbart (Kiefer) → Mundformen → Schnurrbart → Augen
+  → Lider → Brauen.
+
+  Eintragen: Abschnitt "1. DATEN" (Zeiten in Sekunden ab Host-Start).
+  Anpassen: Abschnitt "2. FIGUR" (Leinwandgroesse, Drehpunkte in Leinwand-Pixeln)
+            und "3. REGLER" (dieselben Namen und Startwerte wie in After Effects).
+  Pruefstand: siehe references/html-hyperframes.md.
+-->
+<template id="figur-template">
+<div id="figur" data-composition-id="figur" data-width="1920" data-height="1080">
+  <div id="fg-pos"><div id="fg-tilt"><div id="fg-squash">
+    <img class="fg-ebene" id="fg-koerper" src="assets/figur/koerper.png" alt="">
+    <div class="fg-ebene" id="fg-bart-folge"><div class="fg-ebene" id="fg-kiefer">
+      <img class="fg-ebene" id="fg-bart" src="assets/figur/bart.png" alt="">
+    </div></div>
+    <div class="fg-ebene" id="fg-mund">
+      <img class="fg-ebene fg-m" data-form="X" src="assets/figur/mund-X.png" alt="">
+      <img class="fg-ebene fg-m" data-form="A" src="assets/figur/mund-A.png" alt="">
+      <img class="fg-ebene fg-m" data-form="B" src="assets/figur/mund-B.png" alt="">
+      <img class="fg-ebene fg-m" data-form="C" src="assets/figur/mund-C.png" alt="">
+      <img class="fg-ebene fg-m" data-form="D" src="assets/figur/mund-D.png" alt="">
+      <img class="fg-ebene fg-m" data-form="E" src="assets/figur/mund-E.png" alt="">
+      <img class="fg-ebene fg-m" data-form="F" src="assets/figur/mund-F.png" alt="">
+      <img class="fg-ebene fg-m" data-form="G" src="assets/figur/mund-G.png" alt="">
+      <img class="fg-ebene fg-m" data-form="H" src="assets/figur/mund-H.png" alt="">
+    </div>
+    <div class="fg-ebene" id="fg-schnurrbart-h">
+      <img class="fg-ebene" id="fg-schnurrbart" src="assets/figur/schnurrbart.png" alt="">
+    </div>
+    <div class="fg-ebene" id="fg-augen">
+      <img class="fg-ebene" id="fg-augapfel" src="assets/figur/augen-weiss.png" alt="">
+      <div class="fg-ebene" id="fg-pupillen">   <!-- Maske: Pupillen bleiben im Augenweiss -->
+        <div class="fg-ebene" id="fg-pupille-l"><img class="fg-ebene" src="assets/figur/pupille-l.png" alt=""></div>
+        <div class="fg-ebene" id="fg-pupille-r"><img class="fg-ebene" src="assets/figur/pupille-r.png" alt=""></div>
+      </div>
+      <div class="fg-ebene" id="fg-lid-l"><img class="fg-ebene" src="assets/figur/lid-l.png" alt=""></div>
+      <div class="fg-ebene" id="fg-lid-r"><img class="fg-ebene" src="assets/figur/lid-r.png" alt=""></div>
+    </div>
+    <div class="fg-ebene" id="fg-braue-l"><img class="fg-ebene" src="assets/figur/braue-l.png" alt=""></div>
+    <div class="fg-ebene" id="fg-braue-r"><img class="fg-ebene" src="assets/figur/braue-r.png" alt=""></div>
+  </div></div></div>
+</div>
+<style>
+  #figur { position: absolute; inset: 0; overflow: visible; }
+  #figur .fg-ebene { position: absolute; left: 0; top: 0; }
+  /* Startzustand im CSS (ein tl.set bei 0 wird bei Zeit 0 nicht gezeichnet) */
+  #figur #fg-pupillen { -webkit-mask-image: url(assets/figur/augen-weiss.png); mask-image: url(assets/figur/augen-weiss.png);
+    -webkit-mask-size: 100% 100%; mask-size: 100% 100%; }
+  #figur .fg-m { opacity: 0; }
+  #figur .fg-m[data-form="X"] { opacity: 1; }
+</style>
+<script>
+(function () {
+  // ======================= 1. DATEN =======================
+  // Mundformen: "cues" aus mundformen.py (JSON) einfuegen, oder Rhubarbs
+  // "mouthCues" (dann ohne "metadata": die enthaelt den Dateipfad).
+  const MUND = [ /* {"t": 0.0, "form": "X", "staerke": 1, "kiefer": 0, "schnurrbart_hoch": 0, "schnurrbart_breit": 0}, … */ ];
+  // Gesten wie die Marker in AE: [Zeit, "Geste [l|r] [Staerke] [schnell|langsam]", Dauer optional]
+  // Zeit = wo die Geste ANKOMMT (Vokal des Worts); die Bewegung kommt 3 Frames frueher an.
+  const GESTEN = [ /* [14.60, "huepfen"], [20.70, "zeigen l"], [26.90, "betonen 0.6"], … */ ];
+  // Blick: [Zeit, Ziel] – Ziel "kamera", "links", "rechts", "oben", "unten",
+  // "links oben" … oder [x, y] von -1 bis 1. Zur Tafel etwa 0,9 s BEVOR das
+  // Wort faellt, das sie meint; am Satzende zurueck zur Kamera.
+  const BLICK = [ /* [20.0, "links"], [23.2, "kamera"], … */ ];
+  // Blinzeln: [Zeit, "normal" | "lang" | "halb"] – an Gedankenwechseln, nicht im Takt.
+  const BLINZELN = [ /* [16.4, "normal"], [26.8, "lang"], … */ ];
+  // Brauen-Ausdruck pro Gedanke: [Zeit, Ausdruck] – Ausdruecke unten bei AUSDRUCK.
+  // "gruss" = kurzes Hochziehen und zurueck (Begruessung, "schauen Sie mal").
+  const BRAUEN = [ /* [0, "freundlich"], [14.4, "gruss"], [26.7, "ernst"], … */ ];
+
+  // ======================= 2. FIGUR =======================
+  // Alle Ebenen haben diese Leinwandgroesse (Pixel); Punkte in Leinwand-Pixeln.
+  const FIGUR = {
+    leinwand: [1000, 1200],
+    skala: 0.5,                  // Anzeige in der Szene (Ebenen in 2x Groesse anlegen)
+    ort: [1440, 1020],           // wo der Bodenpunkt in der Szene steht (Pixel)
+    boden: [500, 1180],          // Drehpunkt Neigen/Stauchen: Unterkante Mitte
+    bartAnsatz: [500, 700],      // Oberkante Kinnbart = Kiefergelenk
+    schnurrbart: [500, 650],     // Mitte Oberkante Schnurrbart
+    augen: [[400, 470], [600, 470]],   // Mitte linkes/rechtes Auge
+    lidOben: [[400, 420], [600, 420]], // Oberkante Lid (es klappt von hier nach unten)
+    brauen: [[400, 360], [600, 360]],  // Mitte linke/rechte Braue
+    pupilleWeg: [26, 16],        // groesster Pupillenweg x/y bei Blick 1 (Leinwand-px)
+    blinzelnArt: "lid",          // "lid" = Lid-Ebene klappt herunter; "bild" = Lid-Ebene ist das geschlossene Auge
+  };
+
+  // ======================= 3. REGLER =======================
+  const REGLER = {
+    "Gesten Staerke %": 100, "Gesten Tempo %": 100, "Variation %": 20,
+    "Vorbereitung %": 30, "Nachgeben %": 10, "Ueberschwingen %": 100,
+    "Vorlauf zum Ton Frames": 3, "Weg px": 20, "Stauchen %": 0,
+    "Brauen Vorlauf Frames": 2, "Brauen px": 6,
+    "Bart Nachlauf Frames": 3, "Bart Zug Grad pro px": 0.2, "Bart Dehnen % pro px": 0.15,
+    "Kiefer Dehnen %": 6, "Schnurrbart px": 4, "Schnurrbart breit %": 5,
+    "Blickspruenge": 1,          // 1 = in Haltephasen ab 2,5 s kleine Augen-Spruenge, 0 = aus
+  };
+  const FPS = 30;                // = Bildrate des Renders
+  const DAUER = 46.5;            // = data-duration des Hosts
+
+  // Brauen-Ausdruecke: y (Pixel, minus = hoch) und Drehung (Grad, plus = Innenende
+  // runter) je Braue links/rechts. Nie spiegelgleich; "besorgt" = innen hoch.
+  const AUSDRUCK = {
+    neutral:    { yl: 0,   yr: 0,   dl: 0,  dr: 0 },
+    freundlich: { yl: -4,  yr: -5,  dl: -1, dr: -1.5 },
+    hoch:       { yl: -12, yr: -14, dl: -2, dr: -2 },
+    staunen:    { yl: -18, yr: -17, dl: -3, dr: -3 },
+    ernst:      { yl: 5,   yr: 4,   dl: 7,  dr: 6 },
+    besorgt:    { yl: -3,  yr: -4,  dl: -9, dr: -8 },
+    skeptisch:  { yl: 4,   yr: -11, dl: 5,  dr: -3 },
+    denken:     { yl: -6,  yr: 2,   dl: -2, dr: 3 },
+  };
+
+  // ======================= ab hier nichts aendern =======================
+  const fd = 1 / FPS;
+  const r = n => REGLER[n];
+  const $ = id => document.getElementById(id);
+  const zahl = v => (typeof v === "number") ? v : zeitAusText(v);
+  function zeitAusText(s) {                     // "14.6", "0:14.60", "0:14:18" (Frames)
+    const t = String(s).trim().split(":").map(Number);
+    if (t.length === 1) return t[0];
+    if (t.length === 2) return t[0] * 60 + t[1];
+    return t[0] * 60 + t[1] + t[2] * fd;
+  }
+
+  // ---------- Gesten-Kern (wie assets/gesten_kern_expression.js) ----------
+  const G = {
+    betonen:    { typ: "S", H: -1.5, B: 0.5, T: 4, o: 0.1, h: 2, zu: 2.5 },
+    hart:       { typ: "S", H: -3, N: 1, B: 1, T: 3, o: 0.3, h: 6, zu: 1.3, aus: 1.6 },
+    nicken:     { typ: "S", H: 3, T: 4, o: 0.2, h: 2, zu: 1.6 },
+    kippen:     { typ: "P", R: 5, B: 0.6, T: 12, o: 0.1 },
+    aufrichten: { typ: "P", H: -3, N: 1, B: 1, T: 10, o: 0.12 },
+    sacken:     { typ: "P", H: 3, N: -1, B: -0.6, T: 20, o: 0.03 },
+    vor:        { typ: "P", H: 1, N: 3, B: -0.3, T: 14, o: 0.08 },
+    zurueck:    { typ: "P", H: -2, N: -2, R: 3, X: 0.7, B: 1.2, T: 6, o: 0.2 },
+    zeigen:     { typ: "P", R: 3, X: 1, B: 0.4, T: 10, o: 0.1 },
+    denken:     { typ: "P", R: 2.5, H: 0.8, N: -1, B: -0.5, T: 20, o: 0.03 },
+    mitte:      { typ: "P", T: 14, o: 0.06 },
+    schuetteln: { typ: "W", R: 3, B: -0.4, T: 5, o: 0.1, folge: [1, -1.8, 1.5, -1.0, 0.3] },
+    fegen:      { typ: "W", R: 3, X: 0.5, B: 0.3, T: 12, o: 0.05, folge: [-1, 2, -1] },
+    huepfen:    { typ: "J", H: 6, Y: 2, B: 0.8, T: 5, o: 0.2 },
+    lachen:     { typ: "L", H: 2, B: 0.6, T: 2, o: 0.1 },
+  };
+  const ALIAS = { betone: "betonen", akzent: "betonen", nick: "nicken", nicke: "nicken",
+    kipp: "kippen", kippe: "kippen", neigen: "kippen", strecken: "aufrichten",
+    sinken: "sacken", vorlehnen: "vor", zurueckweichen: "zurueck", weg: "zurueck",
+    staunen: "zurueck", zeig: "zeigen", ueberlegen: "denken", neutral: "mitte",
+    schuettel: "schuetteln", nein: "schuetteln", alle: "fegen", hopp: "huepfen",
+    huepf: "huepfen", sprung: "huepfen", lach: "lachen" };
+  const norm = s => String(s).toLowerCase().replace(/ü/g, "ue").replace(/ä/g, "ae")
+    .replace(/ö/g, "oe").replace(/ß/g, "ss");
+  function zufall(n) { const x = Math.sin(n * 12.9898 + 78.233) * 43758.5453; return x - Math.floor(x); }
+  function lies(txt) {
+    if (txt === "A") return [{ n: "betonen", st: 1, dir: 0, tf: 1, ab: 1 }];
+    if (txt === "a") return [{ n: "betonen", st: 0.4, dir: 0, tf: 1, ab: 1 }];
+    const aus = [];
+    for (const teil of norm(txt).split("+")) {
+      const w = teil.trim().split(/\s+/);
+      const name = ALIAS[w[0]] || w[0];
+      if (!G[name]) continue;
+      const e = { n: name, st: 1, dir: 0, tf: 1, ab: 1 };
+      for (const x of w.slice(1)) {
+        if (x === "l" || x === "links") e.dir = -1;
+        else if (x === "r" || x === "rechts") e.dir = 1;
+        else if (x === "schnell") e.tf = 0.7;
+        else if (x === "langsam") e.tf = 1.5;
+        else if (x === "runter" || x === "ab") e.ab = -1;
+        else { const z = parseFloat(x.replace(",", ".")); if (!isNaN(z)) e.st = z; }
+      }
+      aus.push(e);
+    }
+    return aus;
+  }
+  function stufe(tau, Tf, o) {                  // weiche Stufe 0 -> 1, Gipfel nach Tf Frames
+    if (tau <= 0) return 0;
+    const Tp = Math.max(Tf, 1) * fd;
+    if (tau > 25 * Tp) return 1;
+    o = Math.min(Math.max(o, 0.005), 0.6);
+    const L = Math.log(o), z = -L / Math.sqrt(Math.PI * Math.PI + L * L);
+    const wd = Math.PI / Tp, w0 = wd / Math.sqrt(1 - z * z);
+    return 1 - Math.exp(-z * w0 * tau) * (Math.cos(wd * tau) + z * w0 / wd * Math.sin(wd * tau));
+  }
+  function sinken(tau) { if (tau <= 0) return 0; const u = tau / 1.2; return u > 30 ? 1 : 1 - (1 + u) * Math.exp(-u); }
+  function wert(g, e, K, seite) {
+    let v = g[K] || 0;
+    if (K === "R" || K === "X") v *= (e.dir !== 0 ? e.dir : seite);
+    if (K === "H" || K === "N") v *= e.ab;
+    return v * e.st;
+  }
+  // Ereignisse einmal beim Aufbau vorbereiten (Streuung haengt nur an der Markerzeit)
+  const ST = r("Gesten Staerke %") / 100, TE = Math.max(r("Gesten Tempo %"), 10) / 100;
+  const VA = r("Variation %") / 100, VB = r("Vorbereitung %") / 100;
+  const NG = r("Nachgeben %") / 100, UE = r("Ueberschwingen %") / 100;
+  const EV = (function () {
+    const ev = []; let seite = 0;
+    const liste = GESTEN.map(m => ({ t: zahl(m[0]), text: m[1], d: m[2] ? zahl(m[2]) : 0 }))
+      .sort((a, b) => a.t - b.t);
+    for (const k of liste) {
+      const gs = lies(k.text); if (!gs.length) continue;
+      const sd = Math.round(k.t * 100);
+      const fa = ST * (1 + VA * (2 * zufall(sd + 1) - 1));
+      const ft = (1 + 0.8 * VA * (2 * zufall(sd + 2) - 1)) / TE;
+      if (seite === 0) seite = zufall(sd + 3) < 0.5 ? -1 : 1;
+      else if (zufall(sd + 3) < 0.3) seite = -seite;
+      const sz = seite;
+      for (const g of gs) if (g.dir !== 0) seite = g.dir;
+      ev.push({ t: k.t, gs, fa, ft, sz });
+      if (gs.some(g => G[g.n].typ === "P") && k.d > 0)
+        ev.push({ t: k.t + k.d, gs: [{ n: "mitte", st: 1, dir: 0, tf: 1, ab: 1 }], fa: ST, ft: 1 / TE, sz: 1 });
+    }
+    return ev.sort((a, b) => a.t - b.t);
+  })();
+  const VORLAUF_KANAL = { R: -1, H: 0, N: -2, X: -2, Y: 0, B: r("Brauen Vorlauf Frames") };
+  function kanal(K, time) {
+    const jetzt = time + (VORLAUF_KANAL[K] + r("Vorlauf zum Ton Frames")) * fd;
+    let ziel = 0, s = 0; const lead = 4;
+    for (const E of EV) {
+      if (E.t - 3 / TE > jetzt) break;
+      let neu = null, Tn = 0, on = 0, aV = 0;
+      for (const e of E.gs) {
+        const g = G[e.n], T = g.T * e.tf * E.ft;
+        let A = wert(g, e, K, E.sz) * E.fa;
+        const ts = E.t - T * fd, tau = jetzt - ts, a = VB * Math.min(1, 5 / T) * (g.aus || 1);
+        if (g.typ !== "P" && e.st > 0) A *= Math.sqrt(e.st);
+        if (g.typ === "P") {
+          if (neu === null) { neu = 0; Tn = T; on = g.o * UE; aV = a; }
+          neu += A;
+        } else if (g.typ === "S") {
+          if (K === "R" && e.n === "betonen" && Math.abs(ziel) > 0.5) A = (ziel > 0 ? 1 : -1) * 0.5 * e.st * E.fa;
+          if (A !== 0) {
+            const t2 = tau - (T + g.h) * fd;
+            s += A * (stufe(tau, T, g.o * UE) - stufe(t2, g.zu * T, g.o * UE))
+               - a * A * (stufe(tau + lead * fd, lead, 0.01) - stufe(tau, T, g.o * UE));
+          }
+        } else if (g.typ === "W") {
+          if (K === "R" || K === "X") {
+            g.folge.forEach((f, n) => { s += A * f * stufe(tau - n * T * fd, T, g.o * UE); });
+          } else if (A !== 0) {
+            s += A * (stufe(tau, T, 0.05) - stufe(tau - g.folge.length * T * fd, 1.5 * T, 0.05));
+          }
+        } else if (g.typ === "J") {
+          const u0 = jetzt - E.t, f = e.tf * E.ft, luft = 10 * f * fd;
+          if (K === "H") {
+            s += A * (stufe(u0 + 6 * f * fd, 5 * f, 0.02) - 2 * stufe(u0 + 1.5 * f * fd, 3 * f, 0.02)
+               + stufe(u0 - 2 * f * fd, 4 * f, 0.02)
+               + 1.3 * stufe(u0 - luft + f * fd, 2 * f, 0.02) - 1.3 * stufe(u0 - luft - 2 * f * fd, 5 * f, 0.25));
+          } else if (K === "Y") {
+            if (u0 > 0 && u0 < luft) { const uu = u0 / luft; s -= A * 4 * uu * (1 - uu); }
+          } else if (A !== 0) {
+            s += A * (stufe(u0 + 4 * f * fd, 4 * f, 0.1) - stufe(u0 - luft, 6 * f, 0.05));
+          }
+        } else if (g.typ === "L") {
+          if (K === "H") {
+            [1, 0.7, 0.45].forEach((lw, n2) => {
+              const tl = tau - n2 * 4 * T * fd;
+              s += A * lw * (stufe(tl, T, g.o) - stufe(tl - (T + 1) * fd, T, g.o));
+            });
+          } else if (A !== 0) {
+            s += A * (stufe(tau, 3, 0.05) - stufe(tau - 12 * T * fd, 8, 0.05));
+          }
+        }
+      }
+      if (neu !== null) {
+        const D = neu - ziel;
+        if (D !== 0) {
+          const tn = jetzt - (E.t - Tn * fd), S1 = stufe(tn, Tn, on);
+          s += D * ((1 - NG) * S1 + NG * sinken(tn)) - aV * D * (stufe(tn + lead * fd, lead, 0.01) - S1);
+        }
+        ziel = neu;
+      }
+    }
+    return s;
+  }
+
+  // ---------- Koerper: Kanaele -> Drehung, Stauchen, Weg ----------
+  function koerper(t) {
+    const S = Math.max(-40, Math.min(40, kanal("H", t) + r("Stauchen %")));  // + gestaucht
+    const h = 1 - S / 100, w = 1 / h, n = 1 + kanal("N", t) / 100;
+    return { rot: kanal("R", t), sx: w * n, sy: h * n,
+             x: kanal("X", t) * r("Weg px"), y: kanal("Y", t) * r("Weg px") };
+  }
+  // Punkt der Figur (Leinwand-px) in Szenen-Pixeln, ohne DOM-Messung
+  function inSzene(p, k) {
+    const s = FIGUR.skala, b = FIGUR.boden;
+    const dx = (p[0] - b[0]) * k.sx, dy = (p[1] - b[1]) * k.sy;
+    const a = k.rot * Math.PI / 180, c = Math.cos(a), si = Math.sin(a);
+    return [FIGUR.ort[0] + k.x + s * (c * dx - si * dy), FIGUR.ort[1] + k.y + s * (si * dx + c * dy)];
+  }
+
+  // ---------- Bart haengt nach (wie expressions.md §4b) ----------
+  const weich = (x, g) => x / Math.sqrt(1 + (x / g) * (x / g));
+  function bartSchwung(t) {
+    const m = Math.max(1, Math.round(1.25 * r("Bart Nachlauf Frames")));
+    const jetzt = inSzene(FIGUR.bartAnsatz, koerper(t));
+    let sx = 0, sy = 0, sg = 0;
+    for (let i = 1; i <= 4 * m; i++) {
+      const g = (i <= 2 * m) ? Math.sin(Math.PI * i / (2 * m)) : -0.1 * Math.sin(Math.PI * (i - 2 * m) / (2 * m));
+      const q = inSzene(FIGUR.bartAnsatz, koerper(t - i * fd));
+      sx += g * q[0]; sy += g * q[1]; sg += g;
+    }
+    const nx = sx / sg - jetzt[0], ny = sy / sg - jetzt[1];
+    return [weich(-nx * r("Bart Zug Grad pro px"), 15), weich(ny * r("Bart Dehnen % pro px"), 8)];
+  }
+
+  // ---------- Mund, Kiefer, Schnurrbart ----------
+  const FORMWERTE = { X: [0, 0, 0], A: [0, -0.35, 0.05], B: [0.15, 0.1, 0.3], C: [0.55, 0.35, 0.25],
+    D: [1, 0.6, 0.1], E: [0.45, 0.25, -0.15], F: [0.3, 0.05, -0.45], G: [0.1, -0.15, 0.1], H: [0.65, 0.35, 0.1] };
+  const CUES = MUND.map(c => {
+    const form = String(c.form || c.value || "X").toUpperCase();
+    const fw = FORMWERTE[form] || FORMWERTE.X;
+    return { t: (c.t !== undefined ? c.t : c.start), form,
+             k: c.kiefer !== undefined ? c.kiefer : fw[0],
+             h: c.schnurrbart_hoch !== undefined ? c.schnurrbart_hoch : fw[1],
+             b: c.schnurrbart_breit !== undefined ? c.schnurrbart_breit : fw[2] };
+  }).sort((a, b) => a.t - b.t);
+  if (!CUES.length || CUES[0].t > 0) CUES.unshift({ t: 0, form: "X", k: 0, h: 0, b: 0 });
+  function cueIndex(t) {
+    let lo = 0, hi = CUES.length - 1;
+    while (lo < hi) { const m = (lo + hi + 1) >> 1; if (CUES[m].t <= t + 1e-6) lo = m; else hi = m - 1; }
+    return lo;
+  }
+  // Wert gleitet in die neue Form: auf schnell (2 Frames), zu langsamer (3 Frames),
+  // Beginn 1 Frame vor dem Bildwechsel (Kiefer fuehrt den Mund)
+  function gleit(t, feld) {
+    const i = cueIndex(t + fd), c = CUES[i], v = i ? CUES[i - 1][feld] : 0;
+    const dauer = (c[feld] >= v ? 2 : 3) * fd, u = Math.min(1, Math.max(0, (t - (c.t - fd)) / dauer));
+    const e = 1 - (1 - u) * (1 - u);
+    return v + (c[feld] - v) * e;
+  }
+  const rund = f => f === "F" || f === "E";
+  function mund(t) {
+    const kiefer = gleit(t, "k"), hoch = gleit(t, "h");
+    // Breite folgt dem Kiefer 1 Frame spaeter, ausser beim Spitzen (U/O), das frueh beginnt
+    const tb = rund(CUES[cueIndex(t + 2 * fd)].form) ? t + fd : t - fd;
+    return { form: CUES[cueIndex(t)].form, kiefer, hoch, breit: gleit(tb, "b") };
+  }
+
+  // ---------- Blinzeln ----------
+  const BL = { normal: [0.07, 0.04, 0.12, 1], lang: [0.1, 0.08, 0.16, 1], halb: [0.06, 0.02, 0.1, 0.5] };
+  const BLINKS = BLINZELN.map(b => ({ t: zahl(b[0]), art: BL[b[1]] ? b[1] : "normal" }));
+  function lid(t, seite) {
+    const t0 = t - seite * fd * 0.5;            // rechtes Lid einen halben Frame spaeter
+    let z = 0;
+    for (const b of BLINKS.concat(autoBlinks)) {
+      const [zu, halt, auf, tief] = BL[b.art], u = t0 - b.t;
+      if (u < 0 || u > zu + halt + auf) continue;
+      const v = u < zu ? u / zu : (u < zu + halt ? 1 : 1 - (u - zu - halt) / auf);
+      z = Math.max(z, tief * (u < zu ? v * v : (u < zu + halt ? 1 : 1 - (1 - v) * (1 - v))));
+    }
+    return z;
+  }
+
+  // ---------- Blick ----------
+  const RICHTUNG = { kamera: [0, 0], mitte: [0, 0], links: [-1, 0], rechts: [1, 0], oben: [0, -1], unten: [0, 1] };
+  function blickZiel(z) {
+    if (Array.isArray(z)) return z;
+    let x = 0, y = 0;
+    for (const w of norm(z).split(/\s+/)) { const d = RICHTUNG[w]; if (d) { x += d[0]; y += d[1]; } }
+    return [Math.max(-1, Math.min(1, x)) * (y ? 0.85 : 1), Math.max(-1, Math.min(1, y))];
+  }
+  const BLICKE = BLICK.map(b => ({ t: zahl(b[0]), z: blickZiel(b[1]) })).sort((a, b) => a.t - b.t);
+  // kleine Augen-Spruenge in langen Haltephasen (geseedet, ungleich lang, nicht im Takt)
+  (function () {
+    if (!r("Blickspruenge")) return;
+    const ereignisse = BLICKE.map(b => b.t).concat(BLINKS.map(b => b.t)).sort((a, b) => a - b);
+    const fertig = []; let start = 0.8, basis = [0, 0];
+    const naechstes = t => ereignisse.find(e => e > t + 0.01);
+    while (start < DAUER - 1) {
+      const e = naechstes(start), ende = e === undefined ? DAUER - 0.5 : e;
+      const vorher = BLICKE.filter(b => b.t <= start).pop(); basis = vorher ? vorher.z : [0, 0];
+      let t = start + 1.6 + 1.4 * zufall(Math.round(start * 100) + 7), n = 0;
+      while (t < ende - 1.0) {               // Rueckkehr liegt immer vor dem naechsten Ereignis
+        const sd = Math.round(t * 100);
+        const dx = (n % 2 ? -1 : 1) * (0.12 + 0.12 * zufall(sd + 11)), dy = 0.08 * (zufall(sd + 12) - 0.5);
+        fertig.push({ t, z: [basis[0] + dx, basis[1] + dy], klein: true });
+        fertig.push({ t: t + 0.35 + 0.4 * zufall(sd + 13), z: basis, klein: true });
+        t += 1.8 + 1.6 * zufall(sd + 14); n++;
+      }
+      start = e === undefined ? DAUER : e + 0.01;
+    }
+    for (const f of fertig) BLICKE.push(f);
+    BLICKE.sort((a, b) => a.t - b.t);
+  })();
+  // grosser Blickwechsel -> Blinzeln in der Bewegung (Menschen blinzeln dabei fast immer)
+  const autoBlinks = [];
+  for (let i = 0; i < BLICKE.length; i++) {
+    const a = i ? BLICKE[i - 1].z : [0, 0], b = BLICKE[i].z;
+    if (!BLICKE[i].klein && Math.hypot(b[0] - a[0], b[1] - a[1]) >= 0.8 &&
+        !BLINKS.some(x => Math.abs(x.t - BLICKE[i].t) < 0.4)) autoBlinks.push({ t: BLICKE[i].t - fd, art: "normal" });
+  }
+  function blick(t, seite) {
+    const t0 = t - seite * fd;                  // rechtes Auge 1 Frame spaeter: kein Gleichschritt
+    let p = [0, 0];
+    for (const b of BLICKE) {
+      if (b.t > t0) break;
+      const u = (t0 - b.t) / ((b.klein ? 2 : 3) * fd);   // Sprung 2-3 Frames, dann 1 Frame Abfedern
+      const k = u >= 1 ? 1 + 0.06 * Math.exp(-(u - 1) * 3) * Math.sin(Math.min(u - 1, 1) * Math.PI) : 1 - (1 - u) * (1 - u) * (1 - u);
+      p = [p[0] + (b.z[0] - p[0]) * k, p[1] + (b.z[1] - p[1]) * k];
+    }
+    return p;
+  }
+
+  // ---------- Brauen-Ausdruck ----------
+  const BRAUEN_LISTE = BRAUEN.map(b => ({ t: zahl(b[0]), a: norm(b[1]) })).sort((a, b) => a.t - b.t);
+  function ausdruck(t) {
+    let v = { yl: 0, yr: 0, dl: 0, dr: 0 }, letzter = "neutral";
+    for (const b of BRAUEN_LISTE) {
+      if (b.t > t + 6 * fd) break;
+      const tau = t - b.t + 6 * fd;              // Wechsel ist 6 Frames nach Beginn da
+      if (b.a === "gruss") {                     // Brauen-Gruss: hoch, kurz halten, zurueck
+        const h = stufe(tau, 3, 0.15) - stufe(tau - 8 * fd, 5, 0.05);
+        v = { yl: v.yl - 10 * h, yr: v.yr - 11 * h, dl: v.dl - 1.5 * h, dr: v.dr - 1.5 * h };
+        continue;
+      }
+      const z = AUSDRUCK[b.a] || AUSDRUCK.neutral, q = AUSDRUCK[letzter] || AUSDRUCK.neutral;
+      const k = stufe(tau, 6, 0.1);             // weich hinein, kleines Ueberschwingen
+      v = { yl: v.yl + (z.yl - q.yl) * k, yr: v.yr + (z.yr - q.yr) * k,
+            dl: v.dl + (z.dl - q.dl) * k, dr: v.dr + (z.dr - q.dr) * k };
+      letzter = b.a;
+    }
+    return v;
+  }
+
+  // ---------- Zeichnen ----------
+  const MUENDER = {}; document.querySelectorAll("#figur .fg-m").forEach(el => { MUENDER[el.dataset.form] = el; });
+  const pc = p => `${p[0]}px ${p[1]}px`;
+  const [LW, LH] = FIGUR.leinwand;
+  gsap.set("#figur .fg-ebene", { width: LW, height: LH });
+  gsap.set("#fg-pos", { x: FIGUR.ort[0] - FIGUR.boden[0], y: FIGUR.ort[1] - FIGUR.boden[1] });
+  gsap.set(["#fg-tilt", "#fg-squash"], { transformOrigin: pc(FIGUR.boden) });
+  gsap.set("#fg-tilt", { scale: FIGUR.skala });
+  gsap.set(["#fg-bart-folge", "#fg-kiefer"], { transformOrigin: pc(FIGUR.bartAnsatz) });
+  gsap.set("#fg-schnurrbart-h", { transformOrigin: pc(FIGUR.schnurrbart) });
+  gsap.set("#fg-lid-l", { transformOrigin: pc(FIGUR.lidOben[0]) });
+  gsap.set("#fg-lid-r", { transformOrigin: pc(FIGUR.lidOben[1]) });
+  gsap.set("#fg-braue-l", { transformOrigin: pc(FIGUR.brauen[0]) });
+  gsap.set("#fg-braue-r", { transformOrigin: pc(FIGUR.brauen[1]) });
+
+  function zeichne(t) {
+    const k = koerper(t);
+    gsap.set("#fg-pos", { x: FIGUR.ort[0] - FIGUR.boden[0] + k.x, y: FIGUR.ort[1] - FIGUR.boden[1] + k.y });
+    gsap.set("#fg-tilt", { rotation: k.rot });
+    gsap.set("#fg-squash", { scaleX: k.sx, scaleY: k.sy });
+
+    const m = mund(t);
+    for (const f in MUENDER) MUENDER[f].style.opacity = (f === m.form) ? "1" : "0";   // genau ein Mund
+    const kj = 1 + m.kiefer * r("Kiefer Dehnen %") / 100;
+    gsap.set("#fg-kiefer", { scaleY: kj, scaleX: 1 / kj });                         // Flaeche bleibt
+    const bs = bartSchwung(t), bk = 1 + bs[1] / 100;
+    gsap.set("#fg-bart-folge", { rotation: bs[0], scaleY: bk, scaleX: 1 / bk });
+    gsap.set("#fg-schnurrbart-h", { y: -m.hoch * r("Schnurrbart px"), scaleX: 1 + m.breit * r("Schnurrbart breit %") / 100 });
+
+    const w = FIGUR.pupilleWeg;
+    [0, 1].forEach(s => {
+      const b = blick(t, s);
+      gsap.set(s ? "#fg-pupille-r" : "#fg-pupille-l", { x: b[0] * w[0], y: b[1] * w[1] });
+      const z = lid(t, s);
+      if (FIGUR.blinzelnArt === "bild") gsap.set(s ? "#fg-lid-r" : "#fg-lid-l", { opacity: z > 0.5 ? 1 : 0 });
+      else gsap.set(s ? "#fg-lid-r" : "#fg-lid-l", { scaleY: Math.max(0.001, z) });
+    });
+
+    const a = ausdruck(t), bpx = r("Brauen px");
+    const bl = kanal("B", t), br = kanal("B", t - fd);                // rechte Braue 1 Frame spaeter
+    gsap.set("#fg-braue-l", { y: a.yl - bl * bpx, rotation: a.dl });
+    gsap.set("#fg-braue-r", { y: a.yr - br * bpx * 0.8, rotation: -a.dr });
+  }
+
+  const tl = gsap.timeline({ paused: true, onUpdate: () => zeichne(tl.time()) });
+  tl.to({ p: 0 }, { p: 1, duration: DAUER, ease: "none" }, 0);   // Anker: onUpdate ueber die ganze Laenge
+  zeichne(0);
+  window.__timelines = window.__timelines || {};
+  window.__timelines["figur"] = tl;
+})();
+</script>
+</template>
