@@ -19,36 +19,37 @@ $('selbst').innerHTML=fig(['wbt','WBT']);
 
 // Weglass-Test
 const K={
- a:{t:'Kurs A',voll:['Grundbegriffe erklären','Beispiel von der Folie','Eine Übung für alle'],leer:['Grundbegriffe erklären','Beispiel von der Folie','Eine Übung für alle'],
-  vor:'Im WBT stehen die Grundbegriffe.',u:'<b>Das Seminar läuft genauso weiter.</b> Die Teile standen nur nebeneinander. Das ist 1&nbsp;+&nbsp;1.'},
- b:{t:'Kurs B',voll:['Eure Fälle aus dem WBT','Eure Fragen aus dem WBT','Lösungen in der Gruppe'],leer:['Kein Fall dabei','Keine Fragen da','Nichts zu lösen'],
-  vor:'Im WBT stehen die Grundbegriffe. Alle bereiten dort einen eigenen Fall vor.',u:'<b>Dem Seminar fehlt die Grundlage.</b> Die Teile brauchen einander. Das ist Blended Learning.'}};
+ a:{t:'Kurs A',vor:'Das WBT erklärt die Grundlagen. Das Seminar erklärt sie noch einmal.',u:'<b>Das Seminar läuft genauso weiter.</b> Die Teile standen nur nebeneinander. Das ist 1&nbsp;+&nbsp;1.'},
+ b:{t:'Kurs B',vor:'Im WBT lernen alle die Grundlagen und bereiten einen eigenen Fall vor. Damit arbeitet das Seminar.',u:'<b>Dem Seminar fehlen die Fälle.</b> Die Teile brauchen einander. Das ist Blended Learning.'}};
+const kreise={a:'<div class="kreise eins"><div class="k wbt"><b>WBT</b><span>Grundlagen</span></div><span class="plus" aria-hidden="true">+</span><div class="k sem"><b>Seminar</b><span>Grundlagen noch einmal</span></div></div>',
+ b:'<div class="kreise zwei"><div class="k wbt"><b>WBT</b><span>Grundlagen</span></div><div class="k sem"><i class="linse"></i><b>Seminar</b><span>Fälle lösen</span><div class="drin stapel" id="drin"></div></div></div>'};
 const weg={a:false,b:false},probiert=new Set();
-$('kurse').innerHTML=Object.keys(K).map(k=>`<article class="kurs" id="kurs-${k}"><header><h3>${K[k].t}</h3><button type="button" id="knopf-${k}" data-k="${k}">WBT weglassen</button></header><div class="plan"><div>${kachel('wbt')}WBT</div>${k==='b'?'<svg class="fd" viewBox="0 0 44 180" preserveAspectRatio="none" aria-hidden="true"><g fill="none" stroke="#F5C600" stroke-width="2"><path vector-effect="non-scaling-stroke" d="M2 84C26 84 20 27 44 27"/><path vector-effect="non-scaling-stroke" d="M2 84C22 84 24 90 44 90"/><path vector-effect="non-scaling-stroke" d="M2 84C26 84 20 153 44 153"/></g></svg>':'<span></span>'}<ul aria-label="Ablauf im Seminar"></ul></div><p class="urteil stapel" aria-live="polite"></p></article>`).join('');
-const zeig=k=>{const c=$('kurs-'+k),w=weg[k];c.classList.toggle('weg-'+k,w);c.querySelector('ul').innerHTML=K[k].voll.map((v,i)=>`<li class="stapel">${stapel(w?K[k].leer[i]:v,[v,K[k].leer[i]])}</li>`).join('');c.querySelector('.urteil').innerHTML=stapel(w?K[k].u:K[k].vor,[K[k].vor,K[k].u]);$('knopf-'+k).textContent=w?'WBT zurückholen':'WBT weglassen'};
-const Z=['Probier es bei beiden Kursen aus.','Jetzt noch der andere Kurs.','Der Test klappt bei jedem Kurs: Merkt der eine Teil, dass der andere fehlt?'],fazit=i=>$('fazit').innerHTML=stapel(Z[i],Z);
+$('kurse').innerHTML=Object.keys(K).map(k=>`<article class="kurs" id="kurs-${k}"><header><h3>${K[k].t}</h3><button type="button" id="knopf-${k}" data-k="${k}">WBT weglassen</button></header>${kreise[k]}<p class="urteil stapel" aria-live="polite"></p></article>`).join('');
+const Z=['Nimm bei beiden Kursen das WBT weg.','Jetzt noch der andere Kurs.','Der Test klappt bei jedem Kurs: Merkt der eine Teil, dass der andere fehlt?'],fazit=i=>$('fazit').innerHTML=stapel(Z[i],Z);
+const zeig=k=>{const c=$('kurs-'+k),w=weg[k];c.classList.toggle('ohne',w);c.querySelector('.urteil').innerHTML=stapel(w?K[k].u:K[k].vor,[K[k].vor,K[k].u]);$('knopf-'+k).textContent=w?'WBT zurückholen':'WBT weglassen';if(k==='b')$('drin').innerHTML=stapel(w?'fehlt':'Eure Fälle',['Eure Fälle','fehlt'])};
 zeig('a');zeig('b');fazit(0);
-$('kurse').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;weg[k]=!weg[k];probiert.add(k);zeig(k);
- fazit(probiert.size)});
+$('kurse').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;weg[k]=!weg[k];probiert.add(k);zeig(k);fazit(probiert.size)});
 
-// Fälle
+// Fälle: bl = Blended Learning
 const F=[
- {i:['seminar','wbt'],t:'Zum Seminar gibt es ein WBT gratis dazu. Wer Lust hat, schaut irgendwann hinein.',bl:false,u:'Das Seminar kommt ohne das WBT aus. Das WBT ist eine Zugabe.'},
+ {i:['seminar','wbt'],t:'Zum Seminar gibt es ein WBT gratis dazu. Wer Lust hat, schaut irgendwann hinein.',bl:false,u:'Das Seminar kommt ohne das WBT aus. Das ist 1&nbsp;+&nbsp;1.'},
  {i:['wbt','webinar'],t:'Im WBT schickst du deine Fragen ab. Im Webinar werden genau diese Fragen geklärt.',bl:true,u:'Das Webinar arbeitet mit dem weiter, was im WBT entstanden ist.'},
+ {i:['seminar','webinar'],t:'Ein Seminar läuft vor Ort. Ein Teil der Gruppe ist gleichzeitig per Video zugeschaltet.',bl:false,u:'Das heißt meistens hybrid: ein Termin, zwei Orte. Der Teil, den du allein lernst, fehlt.'},
  {i:['wbt','inhouse'],t:'Alle bearbeiten zuerst das WBT. Im Inhouse-Training kommt derselbe Stoff noch einmal von vorn.',bl:false,u:'Die Reihenfolge allein reicht nicht. Das Training fängt trotzdem bei null an.'},
  {i:['konferenz','wbt'],t:'Auf der Konferenz werden drei Fälle diskutiert. Danach löst du im WBT einen vierten, der darauf aufbaut.',bl:true,u:'Das WBT führt weiter, was live begonnen hat. Der Live-Teil darf also auch zuerst kommen.'}];
+const ringe='<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" aria-hidden="true"><circle cx="8.5" cy="12" r="6.5" stroke="#205266"/><circle cx="15.5" cy="12" r="6.5" stroke="#F5C600"/></svg>';
 let f=0,treffer=0;
-const urteil=(i,ok)=>{const x=F[i],ende=i===F.length-1;return `<p><b>${ok?'Stimmt':'Nicht ganz'}, das ist ${x.bl?'Blended Learning':'1&nbsp;+&nbsp;1'}.</b> ${x.u}${ende?` Du hast ${treffer} von ${F.length} Fällen richtig.`:''}</p><button type="button" ${ende?'data-neu="1">Noch einmal':'data-weiter="1">Nächster Fall'}</button>`};
+const urteil=(i,ok)=>{const x=F[i],ende=i===F.length-1;return `<p><b>${ok?'Stimmt':'Nicht ganz'}, das ist ${x.bl?'Blended Learning':'kein Blended Learning'}.</b> ${x.u}${ende?` Du hast ${treffer} von ${F.length} Fällen richtig.`:''}</p><button type="button" ${ende?'data-neu="1">Noch einmal':'data-weiter="1">Nächster Fall'}</button>`};
 const geister=F.map((_,i)=>`<div class="geist" aria-hidden="true">${urteil(i,false).replace(/data-(neu|weiter)="1"/,'tabindex="-1"')}</div>`).join('');
 const antwort=h=>$('antwort').innerHTML=`<div>${h}</div>${geister}`;
-const fall=()=>{const x=F[f];$('paar').innerHTML=`<div>${kachel(x.i[0])}</div><div class="mitte"></div><div>${kachel(x.i[1])}</div>`;$('nr').textContent=`Fall ${f+1} von ${F.length}`;$('fall').innerHTML=stapel(x.t,F.map(y=>y.t));
- antwort('<button type="button" class="hell" data-a="1">Blended Learning</button><button type="button" class="hell" data-a="0">1 + 1</button>');
+const fall=()=>{const x=F[f];$('paar').innerHTML=`<div>${kachel(x.i[0])}</div><div class="zw">?</div><div>${kachel(x.i[1])}</div>`;$('nr').textContent=`Fall ${f+1} von ${F.length}`;$('fall').innerHTML=stapel(x.t,F.map(y=>y.t));
+ antwort('<button type="button" class="hell" data-a="1">Blended Learning</button><button type="button" class="hell" data-a="0">Kein Blended Learning</button>');
  $('punkte').innerHTML=F.map((_,i)=>`<i class="${i<=f?'an':''}"></i>`).join('')};
 $('antwort').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.neu){f=0;treffer=0;fall();return}
  if(b.dataset.weiter){f++;fall();return}
  const x=F[f],ok=(b.dataset.a==='1')===x.bl;if(ok)treffer++;
- const m=root.querySelector('.mitte');m.classList.toggle('bl',x.bl);m.textContent=x.bl?'':'+';
+ root.querySelector('.zw').innerHTML=x.bl?ringe:'+';
  antwort(urteil(f,ok));
  $('antwort').querySelector('button').focus({preventScroll:true})});
 fall();
